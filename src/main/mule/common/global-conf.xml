@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:tls="http://www.mulesoft.org/schema/mule/tls" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation=" http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd  http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd  http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+    <configuration-properties doc:name="Environment Configuration properties" doc:id="275ae5d0-8c17-4015-adbf-f0640e28a848" file="props/${mule.env}-properties.yaml" />
+    <configuration-properties doc:name="API Configuration properties" doc:id="beadcbaa-eb90-4c81-a039-5ddf23341b6e" file="props/properties.yaml" />
+    <configuration-properties doc:name="Error Code Configuration properties" doc:id="8c8c3666-3c9f-41d9-9f48-35e06e3e98e8" file="props/error-codes.yaml" />
+    <secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="591de553-2de9-462a-9972-a52eec9b5d1a" file="props/${mule.env}-secure-properties.yaml" key="${mule.key}">
+        <secure-properties:encrypt algorithm="Blowfish" />
+    </secure-properties:config>
+    <json-logger:config name="JSON_Logger_Config" doc:name="JSON Logger Config" doc:id="a3762da5-8d0f-4af3-9792-40d43f3d8077" environment="${mule.env}" />
+    <api-gateway:autodiscovery apiId="${api.id}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="ad62b7d9-0004-4dbd-84a1-b3a67c72a866" flowRef="salesforce-api-main" />
+	<tls:context name="TLS_Context-truststore" doc:name="TLS Context" doc:id="f08a6512-52dd-492d-9ca8-ae8832fd9786" >
+		<tls:trust-store path="${tlsTrustStore.path}" password="${secure::tlsTrustStore.password}" type="jks" />
+	</tls:context>
+	<tls:context name="TLS_Context" doc:name="TLS Context" doc:id="e376a25d-a27b-4801-b08c-34b45d5d14c7" >
+		<tls:key-store type="jks" path="${tlsContext.path}" alias="${secure::tlsContext.alias}" keyPassword="${secure::tlsContext.keyPassword}" password="${secure::tlsContext.password}" />
+	</tls:context>
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="ed354bd6-83bc-4969-af4a-ff988adff509" >
+		<salesforce:oauth-user-pass-connection consumerKey="${secure::sfb2c.key}" consumerSecret="${secure::sfb2c.secret}" username="${secure::sfb2c.username}" password="${secure::sfb2c.password}" securityToken="${secure::sfb2c.token}"/>
+	</salesforce:sfdc-config>
+    <http:listener-config name="HTTP_Listener_config">
+        <http:listener-connection host="${httpListener.host}" port="${httpListener.port}" protocol="HTTPS" connectionIdleTimeout="${httpListener.idleTimeout}" tlsContext="TLS_Context" />
+    </http:listener-config>
+    <apikit:config name="salesforce-api-config" api="resource::2ff2860b-661e-446c-b946-96ef3e8634b1:salesforce-api:1.0.7:raml:zip:salesforce-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+	<global-property doc:name="Global Property" doc:id="7d2076fa-037b-4b77-939e-8a26b368112c" name="mule.env" value="int" />
+	<global-property doc:name="Global Property" doc:id="07e28b99-8d24-4fdd-843c-04247a984422" name="mule.key" value="Co!mne!++xa2024" />
+</mule>	

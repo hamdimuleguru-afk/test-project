@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="delete-account-orderSub_Flow" doc:id="a27b5e86-c119-4b2b-8b06-5c79890356c5" >
+		<flow-ref doc:name="delete-orderLine" doc:id="a8ccf84f-f613-4f4a-aff8-656a44dca1b3" name="delete-orderLine"/>
+		<salesforce:delete doc:name="Delete Order by Id" doc:id="c86f8d6c-a60b-4597-bdb2-7b36db855578" config-ref="Salesforce_Config">
+			<salesforce:ids><![CDATA[#[[vars.orderId]]]]></salesforce:ids>
+		</salesforce:delete>
+		<ee:transform doc:name="Transform Message" doc:id="c65769d6-d86d-4aca-9df2-7d5ef4ab79e8" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="delete-orderLine" doc:id="5616f740-ee35-4b95-bb8a-4b1455f1b566" >
+		<ee:transform doc:name="Fetch Query" doc:id="e442d7a2-5e6e-48d7-9f1a-ec0882c946c0" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="query" ><![CDATA[%dw 2.0
+output application/java
+---
+"SELECT Id  FROM Order_Line_Item__c WHERE ESP_Order__c= '"++ (vars.orderId)++"'"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:query doc:name="Query for get orderLine" doc:id="82546335-d9ef-4ecf-8967-1b09ec8295fc" config-ref="Salesforce_Config" target="getOrderResp" >
+			<salesforce:salesforce-query ><![CDATA[#[vars.query]]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<ee:transform doc:name="Set Orderline Ids" doc:id="88552d23-11fd-4062-9503-53d74778b443" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="orderLineId" ><![CDATA[%dw 2.0
+output application/json
+---
+vars.getOrderResp map ((item) -> item.Id)]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<choice doc:name="Choice" doc:id="1e749053-cb17-4a54-b5b2-9dd9d3792f84" >
+			<when expression="#[!isEmpty(vars.orderLineId)]" >
+				<salesforce:delete doc:name="Delete OrderLine" doc:id="07889f9d-9dfa-471d-aa9e-f0e92b3f8b5e" config-ref="Salesforce_Config" >
+					<salesforce:ids ><![CDATA[#[vars.orderLineId]]]></salesforce:ids>
+				</salesforce:delete>
+			</when>
+		</choice>
+	</sub-flow>
+</mule>

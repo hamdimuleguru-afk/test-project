@@ -1,0 +1,15 @@
+sfb2c:
+  key: "![2jZPaEAKvK4PrTMczEKVUU5v4PZUECRGBwuU26kE4FaD4Zi1UaKTcA0i35P7GpKPchc0d1Qprb24PqgCYL/4WlQEQ1e70UNcmofIRQJ79P4=]"
+  secret: "![Edtp1nOHs7aXMYORJliYQUC4bWwAMHua21VRwGgy8wT+nAofUxWYxRciwHq+19AaxX7zUpgPfwI6IrvUOgAydwopfqkkRwxV]"
+  username: "![rF0vl+URrTc/aKwhkbL6Iwm0eJq8Nbd7]"
+  token: "![DsjwH91/JOEc09LbDIcg+5xjlJ0gnlU8BuLSwYJNwYY=]"
+  password: "![r2/k+kZNeySHjAvysiupdw==]"
+  
+tlsTrustStore:
+  password: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+
+tlsContext:
+  alias: "![lnMwSIx2/T36XekUPxHNag==]"
+  keyPassword: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+  password: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+  

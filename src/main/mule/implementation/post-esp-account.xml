@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="post-esp-accountSub_Flow" doc:id="8d9247e8-2868-42fb-848e-572209ca3759" >
+		<ee:transform doc:name="prepare contact payload" doc:id="e8d12f73-79e2-42e7-b61c-42b3291e9cb7" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="contact" ><![CDATA[%dw 2.0
+output application/java
+---
+[{
+	"Email": vars.entryData.Email,
+	"FirstName": vars.entryData.FirstName,
+	"LastName": vars.entryData.Surname,
+	"HomePhone": vars.entryData.Phone1,
+	"MobilePhone": vars.entryData.Phone2,
+	"OtherPhone": vars.entryData.Phone3,
+	"Phone": vars.entryData.Mobile,
+	"Alias__c": vars.entryData.Alias,
+	"Dear__c": vars.entryData.Salutation,
+	"MailingCity": vars.entryData.City,
+	"MailingCountry" : vars.entryData.Country,
+	"MailingPostalCode": vars.entryData.PostCode ,
+	"MailingStreet": vars.entryData.Addr1,
+	"MailingState":  vars.entryData.County,
+	"Birthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+	"GenderIdentity": vars.entryData.Gender
+}]]]></ee:set-variable>
+				<ee:set-variable variableName="clubId" ><![CDATA[%dw 2.0
+output application/json
+---
+p('clubs.' ++ vars.entryData.AddrCode[0 to 1])]]></ee:set-variable>
+			
+</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="post-contact" doc:id="03a7e296-fe8c-47aa-bb66-e2919cb1bf65" name="post-contact"/>
+		<ee:transform doc:name="prepare payload" doc:id="9ff42d20-7ef3-4a6f-b421-057a457f2b88">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="accountReq"><![CDATA[%dw 2.0
+output application/java
+fun bool(x) = if (x as String =="y") true else false
+---
+[{
+  Club__c: vars.clubId,
+  Customer__c: vars.contactId,
+  ESP_Address_Code__c: vars.entryData.AddrCode,
+  //Club_Relationship_Salesforce_ID__c: vars.entryData.Relationship,
+  Group_1__c: vars.entryData.M1Type as String,
+  Group_2__c: vars.entryData.M2Type as String,
+  Type__c: vars.entryData.MType as String,
+  Membership_Number__c: vars.entryData.MembNo,
+  Date_Entered_ESP__c: vars.entryData.DateJoined as Date { format: "yyyy-MM-dd" } default null,
+  Web_Registered__c: bool(vars.entryData.WebReg),
+  ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date { format: "yyyy-MM-dd" } default null,
+  ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
+  ESP_Comms_Opt_In_Correspondance__c: bool(vars.entryData.CorrespondenceOptIn),
+  ESP_Comms_Opt_In_News__c: bool(vars.entryData.NewsOptIn),
+  ESP_Comms_Opt_In_Marketing__c: bool(vars.entryData.MarketingOptIn),
+  //Total_all_balances__c: vars.entryData.SubsBalance + vars.entryData.SalesBalance + vars.entryData.LevyBalance,
+  Subs_Balance__c: vars.entryData.SubsBalance,
+  Sales_Balance__c: vars.entryData.SalesBalance,
+  Levy_Balance__c: vars.entryData.LevyBalance,
+  Last_Visit__c: vars.entryData.LastStatementDate  as Date { format: "yyyy-MM-dd" } default null,
+  Birthdate__c: vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+  Email__c: vars.entryData.Email,
+  First_Name__c: vars.entryData.FirstName,
+  Last_Name__c: vars.entryData.Surname,
+  Home_Phone__c: vars.entryData.Phone1,
+  Mobile__c: vars.entryData.Mobile,
+  Other_Phone__c: vars.entryData.Phone3,
+  Work_Phone__c: vars.entryData.Phone2,
+  Private_Home_Phone__c: bool(vars.entryData.Phone1),
+  Private_Work_Phone__c: bool(vars.entryData.Phone2),
+  Private_Mobile__c: bool(vars.entryData.Mobile),
+  Private_Other_Phone__c: bool(vars.entryData.Phone3),
+  Gender__c: vars.entryData.Gender
+}
+]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:create type="Club_Relationship__c" doc:name="Create esp account" doc:id="6c7cfdbc-df2a-4062-aeb5-b1231e0b02c6" config-ref="Salesforce_Config">
+			<salesforce:records ><![CDATA[#[vars.accountReq]]]></salesforce:records>
+		</salesforce:create>
+		<choice doc:name="Choice" doc:id="a39ba94f-9889-4061-9268-b43fd5fc79d0" >
+			<when expression="#[payload.successful]">
+				<ee:transform doc:name="set response" doc:id="87d842ea-4960-4b55-afb2-596a2014da1d">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	success: payload.items[0].payload.success,
+	(message: payload.items[0].message) if(! isEmpty (payload.items[0].message)),
+	id: payload.items[0].id
+}]]></ee:set-payload>
+			</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="clubRelationshipId" ><![CDATA[payload.items[0].id]]></ee:set-variable>
+					</ee:variables>
+		</ee:transform>
+				<flow-ref doc:name="post-schemes" doc:id="d2453fb9-15c5-47b5-83f5-634189de771a" name="post-schemes" target="postSchemes"/>
+			</when>
+			<otherwise>
+				<set-variable value="#[payload.items[0].statusCode]" doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>
+				<raise-error doc:name="Raise error" doc:id="c32b77f6-43b4-4df4-8cfd-47fd02896354" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account"/>
+			</otherwise>
+		</choice>
+	</sub-flow>
+
+</mule>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="search-esp-accountSub_Flow" doc:id="1ddfdcca-69e7-4153-a2d7-48cf4efe26e8" >
+		<ee:transform doc:name="Fetch Query" doc:id="05e7405c-682b-4836-8576-241a0bcac613">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="query" ><![CDATA[%dw 2.0
+output application/java
+---
+"SELECT AccountId,Age__c,Alias__c,Birthdate,Dear__c,Email,FirstName,GenderIdentity,HomePhone,Id,IsEmailBounced,IsPersonAccount,LastName,MailingAddress,MailingCity,MailingCountry,MailingPostalCode,MailingState,MailingStreet,Marketing_Opt_In__c,MiddleName,MobilePhone,Name,OtherPhone,Person_Type__c,Phone,Primary_Club_Relationship__c,Private_Home_Phone__c,Private_Mobile__c,Private_Other_Phone__c,Private_Work_Phone__c,Salutation,Title
+FROM Contact
+WHERE FirstName ='"++ (payload.FirstName)++"'
+AND LastName ='"++ (payload.Surname)++"'	
+AND Email ='"++ (payload.Email)++"'
+AND Birthdate ="++ (payload.DateOfBirth)++""]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:query doc:name="Query search account by params" doc:id="1dda5a88-031e-4fa4-bfdd-1d65e841f41d" config-ref="Salesforce_Config" >
+			<salesforce:salesforce-query ><![CDATA[#[vars.query]]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<ee:transform doc:name="Response Payload" doc:id="88e91840-ff36-428f-b96f-4f2f1d48e688" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json	
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>

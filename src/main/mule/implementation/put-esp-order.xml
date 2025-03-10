@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="put-esp-orderSub_Flow" doc:id="42201238-8efc-445d-9c2b-6b156c359664" >
+		<ee:transform doc:name="prepare Order payload" doc:id="c48c5da0-8d1c-474e-8835-77c18bc24a87" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="order" ><![CDATA[%dw 2.0
+output application/java
+---
+[
+    {
+        "Id": vars.orderId,
+        "Deposit__c": vars.entryData.DepositPaid,
+        "Description_1__c": vars.entryData.Desc1,
+        "Description_2__c": vars.entryData.Desc2,
+        "Description_3__c": vars.entryData.Desc3,
+        "Event_Type__c": vars.entryData.OrderType,
+        "Event_Date__c": vars.entryData.DateCreated as Date { format: "yyyy-MM-dd" } default null,
+        "Order_Date__c": vars.entryData.SupplyDate as Date { format: "yyyy-MM-dd" } default null,
+        "orderNo__c": vars.entryData.OrderNo,
+        "Total__c": vars.entryData.OrderTotal
+    }
+]
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="Flow Reference" doc:id="48820b40-7c82-45cf-9da1-d5d6ab3a08e2" name="get-orderLine-IdsSub_Flow"/>
+		<scatter-gather doc:name="Scatter-Gather" doc:id="556d65e1-6e59-4456-a0d4-1459e833c446" >
+			<route >
+				<salesforce:update doc:name="Update order" doc:id="b3af6b3b-75c3-4c78-909b-80aa9502647e" config-ref="Salesforce_Config" type="Order__c" target="orderResp">
+					<salesforce:records ><![CDATA[#[vars.order]]]></salesforce:records>
+				</salesforce:update>
+			</route>
+			<route >
+				<choice doc:name="Choice for update orderLine" doc:id="1f0ab314-98eb-4bf7-973a-96332c6c6969" >
+					<when expression="#[!isEmpty(vars.orderLineId)]">
+						<salesforce:update type="Order_Line_Item__c" doc:name="Update orderLine" doc:id="4b6f1e51-1606-482e-8cec-15b277cea722" config-ref="Salesforce_Config" target="orderLineResp">
+			<salesforce:records><![CDATA[#[vars.orderLine]]]></salesforce:records>
+		</salesforce:update>
+					</when>
+				</choice>
+			</route>
+		</scatter-gather>
+		<choice doc:name="Choice" doc:id="a00d4542-cd91-4c20-8396-3c0a198ccd93" >
+			<when expression="#[(vars.orderLineResp.successful and vars.orderResp.successful) or (vars.orderResp.successful and isEmpty(vars.orderLineId))]">
+				<ee:transform doc:name="Response payload" doc:id="b690c08e-8bfa-492a-9406-99ca98e568dc">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+"message": "the update was applied successfully"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Response payload" doc:id="252f0e0d-6173-4423-a595-a8fc00a1afe4" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+"message": "At least one of the orders or orderLine has not been updated"]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+	</sub-flow>
+	<sub-flow name="get-orderLine-IdsSub_Flow" doc:id="01e7f170-70d1-4a1f-9878-42bb35509b88" >
+		<ee:transform doc:name="Fetch Query" doc:id="4db940c9-b36f-49c9-acda-ba0c817a2589" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="query" ><![CDATA[%dw 2.0
+output application/java
+---
+"SELECT Id  FROM Order_Line_Item__c WHERE ESP_Order__c= '"++ (vars.orderId)++"'"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:query doc:name="Query for get orderLine" doc:id="e9e07f79-410b-48bd-bab5-cf2e67fe57af" config-ref="Salesforce_Config" target="getOrderResp" >
+			<salesforce:salesforce-query ><![CDATA[#[vars.query]]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<ee:transform doc:name="Set Orderline Ids" doc:id="d51f21d4-9f22-4e4d-bd97-1b1fb60d0d03" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="orderLineId" ><![CDATA[%dw 2.0
+output application/json
+---
+vars.getOrderResp map ((item) -> item.Id)]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<ee:transform doc:name="Prepare OrderLine Payload" doc:id="7d6d376c-c059-4103-9a4a-e1139c30bbe6" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="orderLine" ><![CDATA[%dw 2.0
+output application/java
+var ids = vars.orderLineId
+---
+vars.entryData.orderDetail map {
+  "CustOrderPrimaryKey__c": $.CustOrderPrimaryKey,
+  "Amount__c": $.Amount,
+  "Code__c": $.PackageCode,
+  "Description__c": $.PackageDesc,
+  "ESP_Order__c": vars.orderId,
+  "Qty__c": $.Qty,
+  "Supplementary__c": $.Sequence,
+  "Total__c": $.Total,
+  "Id": ids[(vars.entryData.orderDetail indexOf $)]
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+	</sub-flow>
+</mule>

@@ -1,0 +1,35 @@
+json:
+    logger:
+        application:
+            name:  "salesforce-api"
+            version: "${project.version}"
+project:
+  version: "v1"
+  
+clubs:
+  T1: "a0P7R00000gNazoUAC"
+  T2: "a0PdP000009izSPUAY"
+  BU: "a0P7R00000gNb03UAC"
+  TH: "a0P7R00000gNb04UAC"
+  WY: "a0P7R00000gNb05UAC"
+  AH: "a0P7R00000gNb08UAC"
+  AW: "a0P7R00000gNb09UAC"
+  BI: "a0P7R00000gNb0DUAS"
+  HO: "a0P7R00000gNb0IUAS"
+  RM: "a0P7R00000gNb0NUAS"
+  RB: "a0P7R00000gNb0SUAS"
+  SP: "a0P7R00000gNb0XUAS"
+
+clubsMapp:
+  a0P7R00000gNazoUAC: "T1"
+  a0PdP000009izSPUAY: "T2"
+  a0P7R00000gNb03UAC: "BU"
+  a0P7R00000gNb04UAC: "TH"
+  a0P7R00000gNb05UAC: "WY"
+  a0P7R00000gNb08UAC: "AH"
+  a0P7R00000gNb09UAC: "AW"
+  a0P7R00000gNb0DUAS: "BI"
+  a0P7R00000gNb0IUAS: "HO"
+  a0P7R00000gNb0NUAS: "RM"
+  a0P7R00000gNb0SUAS: "RB"
+  a0P7R00000gNb0XUAS: "SP"

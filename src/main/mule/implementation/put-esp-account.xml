@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="put-esp-account"
+		doc:id="22ace6a7-5fe8-4264-b086-68a9015be169">
+		<salesforce:query doc:name="get contact info"
+			doc:id="20d120bb-139b-499b-9abf-4bfa72f2943b"
+			config-ref="Salesforce_Config" target="contactInfo">
+			<salesforce:salesforce-query><![CDATA[SELECT 
+	    Id,
+	    Name,
+		customer__c,    
+        customer__r.Email,
+        customer__r.FirstName,
+        customer__r.LastName,
+        customer__r.HomePhone,
+        customer__r.MobilePhone,
+        customer__r.OtherPhone,
+        customer__r.Phone,
+        customer__r.Alias__c,
+        customer__r.Dear__c,
+        customer__r.MailingCity,
+        customer__r.MailingCountry,
+        customer__r.MailingPostalCode,
+        customer__r.MailingStreet,
+        customer__r.MailingState,
+        customer__r.Birthdate,
+        customer__r.GenderIdentity
+
+FROM Club_Relationship__c
+WHERE Id =':accountId']]></salesforce:salesforce-query>
+			<salesforce:parameters><![CDATA[#[output application/java
+---
+{
+	accountId : vars.accountId
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<scatter-gather doc:name="Scatter-Gather" doc:id="a83c2ca2-4ed7-4485-b925-f1a77f666129" >
+			<route >
+				<ee:transform doc:name="prepare contact payload" doc:id="f97afb0d-3752-4fd0-be31-8b8a95c4086d">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="contact"><![CDATA[%dw 2.0
+output application/java
+---
+[{
+	"Email": vars.entryData.Email,
+	"FirstName": vars.entryData.FirstName,
+	"LastName": vars.entryData.Surname,
+	"HomePhone": vars.entryData.Phone1,
+	"MobilePhone": vars.entryData.Phone2,
+	"OtherPhone": vars.entryData.Phone3,
+	"Phone": vars.entryData.Mobile,
+	"Alias__c": vars.entryData.Alias,
+	"Dear__c": vars.entryData.Salutation,
+	"MailingCity": vars.entryData.City,
+	"MailingCountry" : vars.entryData.Country,
+	"MailingPostalCode": vars.entryData.PostCode ,
+	"MailingStreet": vars.entryData.Addr1,
+	"MailingState":  vars.entryData.County,
+	"Birthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+	"GenderIdentity": vars.entryData.Gender,
+	Id : vars.contactInfo[0].Customer__c
+}]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+				<salesforce:update doc:name="Update Contact" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Contact" target="ContactResp">
+			<salesforce:records><![CDATA[#[vars.contact]]]></salesforce:records>
+		</salesforce:update>
+			</route>
+			<route >
+				<ee:transform doc:name="prepare payload" doc:id="c73b36ad-9f3e-4d19-ab01-d3bb08a9b4c3">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="accountReq"><![CDATA[%dw 2.0
+output application/java
+fun bool(x) = if (x as String =="y") true else false
+---
+[{
+
+  Id : vars.contactInfo[0].Id,
+  Customer__c: vars.contactInfo[0].Customer__c,
+  ESP_Address_Code__c: vars.entryData.AddrCode,
+ 
+   Group_1__c: vars.entryData.M1Type as String default "",
+  Group_2__c: vars.entryData.M2Type as String default "",
+  Type__c: vars.entryData.MType as String default "",
+  Membership_Number__c: vars.entryData.MembNo,
+  Date_Entered_ESP__c: vars.entryData.DateJoined as Date { format: "yyyy-MM-dd" } default null,
+  Web_Registered__c: bool(vars.entryData.WebReg),
+  ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date { format: "yyyy-MM-dd" } default null,
+  ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
+  ESP_Comms_Opt_In_Correspondance__c: bool(vars.entryData.CorrespondenceOptIn),
+  ESP_Comms_Opt_In_News__c: bool(vars.entryData.NewsOptIn),
+  ESP_Comms_Opt_In_Marketing__c: bool(vars.entryData.MarketingOptIn),
+  //Total_all_balances__c: vars.entryData.SubsBalance + vars.entryData.SalesBalance + vars.entryData.LevyBalance,
+  Subs_Balance__c: vars.entryData.SubsBalance,
+  Sales_Balance__c: vars.entryData.SalesBalance,
+  Levy_Balance__c: vars.entryData.LevyBalance,
+  Last_Visit__c: vars.entryData.LastStatementDate  as Date { format: "yyyy-MM-dd" } default null ,
+  Birthdate__c: vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+  Email__c: vars.entryData.Email,
+  First_Name__c: vars.entryData.FirstName,
+  Last_Name__c: vars.entryData.Surname,
+  Home_Phone__c: vars.entryData.Phone1,
+  Mobile__c: vars.entryData.Mobile,
+  Other_Phone__c: vars.entryData.Phone3,
+  Work_Phone__c: vars.entryData.Phone2,
+  Private_Home_Phone__c: bool(vars.entryData.Phone1),
+  Private_Work_Phone__c: bool(vars.entryData.Phone2),
+  Private_Mobile__c: bool(vars.entryData.Mobile),
+  Private_Other_Phone__c: bool(vars.entryData.Phone3),
+  Gender__c: vars.entryData.Gender
+}
+]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+				<salesforce:update type="Club_Relationship__c" doc:name="update clubRelathinship info" doc:id="9c0bef03-dc8b-406c-a9e6-46d73afd6c16" config-ref="Salesforce_Config" target="accountResp">
+			<salesforce:records><![CDATA[#[vars.accountReq]]]></salesforce:records>
+		</salesforce:update>
+			</route>
+		</scatter-gather>
+		<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b" >
+			<when expression="#[vars.ContactResp.successful and vars.accountResp.successful]" >
+				<ee:transform doc:name="set response" doc:id="810ec3a0-1a36-489b-b63c-a122adc90a9e" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	success: true,
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<set-variable value='#["error while updating account and contact"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
+				<raise-error doc:name="Raise error" doc:id="37db7937-7ae4-4534-b89f-2e81819b357a" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account" />
+			</otherwise>
+		</choice>
+	</sub-flow>
+</mule>

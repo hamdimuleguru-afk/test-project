@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:cloudhub="http://www.mulesoft.org/schema/mule/cloudhub" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/cloudhub http://www.mulesoft.org/schema/mule/cloudhub/current/mule-cloudhub.xsd">
+	
+	<!-- define soapfaultResponse variable to true at the begin of the API (before the APIKIT) if soap message and need a soapfault response -->
+	<error-handler name="error-handling-apikit" doc:id="11cb158a-ff5b-4946-b3f3-6e65e27d9ab1" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="3087535a-e4b8-46f4-8b46-1132088199e7" type="APIKIT:BAD_REQUEST">
+			<ee:transform doc:name="Set HTTP Status = 400 &amp; errCode" doc:id="198e68bc-50c8-47a3-8db4-d682738ed18e">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+400]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.badRequest.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="f049d868-84e8-403b-bdc5-c83e89b0ac5c" name="error-handling:\response" />
+		
+</on-error-propagate>   
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="66189b6c-78bf-432a-90c6-34e08a7dbf45" type="APIKIT:NOT_FOUND" >
+			<ee:transform doc:name="Set HTTP Status = 404 &amp; errCode" doc:id="9c9c14e0-c62e-4d29-81f4-d08800169477">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+404]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notFound.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="beedc75c-b656-46ab-81c1-cc9454b81fb6" name="error-handling:\response" />
+		
+</on-error-propagate>	
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="83103b0d-c3b5-48cb-917a-c0e8e649bfd0" type="APIKIT:METHOD_NOT_ALLOWED" >
+			<ee:transform doc:name="Set HTTP Status = 405 &amp; errCode" doc:id="4d686879-273f-4ea0-8f00-92ff9f8e8316">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+405]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notAllowed.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="e15305eb-6b20-48df-9f22-ba77e48e55bf" name="error-handling:\response" />
+		
+</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="f958bbfc-b8b3-4ee9-84aa-1ad6810ccb95" type="APIKIT:NOT_ACCEPTABLE" >
+			<ee:transform doc:name="Set HTTP Status = 406 &amp; errCode" doc:id="ab643e78-4024-4173-811d-afa237afa520">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+406]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notAcceptable.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="53ccd1c6-afb8-462f-9917-3f4a112e0a9f" name="error-handling:\response" />
+		
+</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="29b62c09-7c9a-4249-9ae6-dcb4488babbb" type="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+			<ee:transform doc:name="Set HTTP Status = 415 &amp; errCode" doc:id="56964b0f-9a56-4aec-ae1f-8a32dc2e4db2">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+415]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.unsupportedMediaType.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="8a194854-fe7a-4fdc-869b-9595e9df0cbc" name="error-handling:\response" />
+		
+</on-error-propagate>	
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="eb2147c2-d7af-4197-a6d7-7b34bf413b1b" type="APIKIT:NOT_IMPLEMENTED" >
+			<ee:transform doc:name="Set HTTP Status = 501 &amp; errCode" doc:id="a5c29c2f-8777-4ee5-b6b2-1d78049a952e">
+				<ee:message />
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[%dw 2.0
+output application/java
+---
+501]]></ee:set-variable>
+					<ee:set-variable variableName="errCode"><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notImplemented.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="24fc0045-7429-4c12-9994-69d1fa2614c3" name="error-handling:\response" />
+		
+</on-error-propagate>
+	
+	</error-handler>
+	
+	
+	<error-handler name="error-handling-app" doc:id="ed70edeb-2890-4205-9c0d-1aabd5413766" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a35138d0-1b86-42e4-9136-b2679d02be48" type="HTTP:BAD_REQUEST,APP:ACCOUNT_CREATION_ERROR,APP:ACCOUNT_ORDER_LINES_CREATION_ERROR">
+			<ee:transform doc:name="Set HTTP Status = 400 &amp; errCode" doc:id="a6aaa893-eb7e-4995-82fe-8a984681ee1c" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+400]]></ee:set-variable>
+					<ee:set-variable variableName="errCode" ><![CDATA[%dw 2.0
+output application/java
+---
+p('error.badRequest.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="c6984435-aebe-4f3e-be7a-96a50a2ea40d" name="error-handling:\response" />
+		</on-error-propagate>		
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="71ab2b59-29bb-4287-84d3-3d8b8e67d159" type="HTTP:UNAUTHORIZED">
+			<ee:transform doc:name="Set HTTP Status = 401 &amp; errCode" doc:id="743aec6e-1a29-4507-bdbe-8d0e21e6f28b" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+401]]></ee:set-variable>
+					<ee:set-variable variableName="errCode" ><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notFound.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="2ec8f7da-69ba-4d7f-bbcd-6681b9f085e0" name="error-handling:\response" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="cb61f838-36e8-4198-b81a-b971e3c037a5" type="HTTP:NOT_FOUND">
+			<ee:transform doc:name="Set HTTP Status = 404 &amp; errCode" doc:id="beef84b0-8b9f-4a3f-b49a-5a890c123ef8" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+404]]></ee:set-variable>
+					<ee:set-variable variableName="errCode" ><![CDATA[%dw 2.0
+output application/java
+---
+p('error.notFound.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="d004427b-1cb3-435d-bcf2-29fd4f098507" name="error-handling:\response" />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="390723ae-f3d9-43d9-a6c5-bfcbab29b559" type="HTTP:UNSUPPORTED_MEDIA_TYPE">
+			<ee:transform doc:name="Set HTTP Status = 415 &amp; errCode" doc:id="9aa199ff-63a0-4bb1-be3e-ef29b53afb6f" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+415]]></ee:set-variable>
+					<ee:set-variable variableName="errCode" ><![CDATA[%dw 2.0
+output application/java
+---
+p('error.unsupportedMediaType.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="ba735430-8e30-47c9-89d8-d2f1f089f966" name="error-handling:\response" />
+		</on-error-propagate>
+<!-- 		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="de95abf1-a286-46ae-b0ce-74e2556959b1" type="REQUEST_APP_ERROR:BAD_TREATMENT"> -->
+<!-- 			<flow-ref doc:name="already-defined-error-handling:\response" doc:id="2bb8542a-07ab-40f4-9306-c3ccc76c8ca6" name="already-defined-error-handling:\response" /> -->
+<!-- 		</on-error-continue>		 -->
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="2f720c61-b10f-4cbe-ba49-5dc9f6bba291" type="ANY">
+			<ee:transform doc:name="Set HTTP Status = 500 &amp; errCode" doc:id="b83993b4-60a1-4e7a-975b-6096d9e23c71" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+500]]></ee:set-variable>
+					<ee:set-variable variableName="errCode" ><![CDATA[%dw 2.0
+output application/java
+---
+p('error.any.code')]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<flow-ref doc:name="error-handling:\response" doc:id="beadbc08-c0df-4312-ab9f-07aa80f8b7f5" name="error-handling:\response" />
+		</on-error-propagate>
+	</error-handler>
+	
+	
+	
+	<!-- This service is mandatory to create the REQUEST_APP_ERROR:BAD_TREATMENT Error and make the app buildable if no used -->
+	<!-- This service is mandatory to create the SAPI:BAD_REQUEST Error and make the app buildable if no used -->
+	<sub-flow name="error-handling:\response" doc:id="5674a96e-ba5f-47ba-8c65-a5d7138af873" >
+		<json-logger:logger doc:id="326a9754-1c0e-4996-a8f8-f43c757342a7" config-ref="JSON_Logger_Config" message="Transaction Failed!" tracePoint="END" doc:name="Failed Logger" priority="ERROR">
+			<json-logger:content ><![CDATA[#[import modules::JSONLoggerModule output application/json ---
+{
+    payload:  error.errorType.namespace as String ++ ":" ++ error.errorType.identifier as String ++ ", " ++  error.detailedDescription
+}]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="Set Error Response" doc:id="d593bc19-1429-44c4-b66d-28f0ddf29ab6">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: vars.httpStatus,
+  responseId: correlationId,
+  transactionDate: now(),
+  data: {
+  		errorCode: vars.errCode,
+		errorType: error.errorType.identifier as String,
+		errorDescription: vars.errorDesc default error.detailedDescription
+  }
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+		
+		
+		
+	</sub-flow>
+</mule>

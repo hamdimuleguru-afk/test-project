@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="post-esp-account-orderSub_Flow" doc:id="42201238-8efc-445d-9c2b-6b156c359664" >
+		<ee:transform doc:name="prepare Order payload" doc:id="c48c5da0-8d1c-474e-8835-77c18bc24a87" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="order" ><![CDATA[%dw 2.0
+output application/java
+---
+[
+    {
+        "Club_Relationship__c": vars.accountId,
+        "Deposit__c": vars.entryData.DepositPaid,
+        "Description_1__c": vars.entryData.Desc1,
+        "Description_2__c": vars.entryData.Desc2,
+        "Description_3__c": vars.entryData.Desc3,
+        "Event_Type__c": vars.entryData.OrderType,
+        "Event_Date__c": vars.entryData.DateCreated as Date { format: "yyyy-MM-dd" }default null,
+        "Order_Date__c": vars.entryData.SupplyDate as Date { format: "yyyy-MM-dd" } default null,
+        "orderNo__c": vars.entryData.OrderNo,
+        "Total__c": vars.entryData.OrderTotal
+    }
+]
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="Post-order" doc:id="05dc2224-7dbe-44d2-a364-b29ab391f562" name="post-order"/>
+		<ee:transform doc:name="prepare OrderLine payload" doc:id="1ebe851e-c822-44d3-af7b-15a988509355" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="orderLine" ><![CDATA[%dw 2.0
+output application/java
+---
+vars.entryData.orderDetail map {
+	'CustOrderPrimaryKey__c': $.CustOrderPrimaryKey,
+    'Amount__c': $.Amount,
+    'Code__c': $.PackageCode,
+    'Description__c': $.PackageDesc,
+    'ESP_Order__c': vars.orderId,
+    'Qty__c': $.Qty,
+    'Supplementary__c': $.Sequence,
+    'Total__c': $.Total
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:create type="Order_Line_Item__c" doc:name="Create orderLine" doc:id="996a22ed-dd16-4222-b22f-9581dc5c6155" config-ref="Salesforce_Config">
+			<salesforce:records ><![CDATA[#[vars.orderLine]]]></salesforce:records>
+		</salesforce:create>
+		<choice doc:name="Choice" doc:id="8b2f539c-cf40-4910-be56-88081a2fcb42" >
+			<when expression="#[payload.successful]" >
+				<ee:transform doc:name="set response" doc:id="c8691450-060e-4350-85b7-7b421e3726c4" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+'id': vars.orderId,
+'orderDetail' : payload.items map {
+	success: $.payload.success,
+	(message: $.message) if(!isEmpty($.message)),
+	id: $.id
+}
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<set-variable value='#[payload.items.payload.errors[0].message[0] default ""]' doc:name="errorDesc" doc:id="2d0891d5-de51-4a05-87d7-9c854f223ce9" variableName="errorDesc" />
+				<raise-error doc:name="Raise error" doc:id="189ab1fa-95f7-4a0c-8eb6-a241f0400b6e" type="APP:ACCOUNT_ORDER_LINES_CREATION_ERROR" description="error while creation an order line" />
+			</otherwise>
+		</choice>
+	</sub-flow>
+</mule>

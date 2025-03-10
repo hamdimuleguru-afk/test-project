@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="post-schemes" doc:id="221de354-9204-477e-bb12-9b4a113a6567" >
+		<ee:transform doc:name="Transform Message" doc:id="7ceb2026-9713-4dd8-8d12-e2f40ac04afe" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="schemes" ><![CDATA[%dw 2.0
+output application/java
+---
+[{ 
+	Current_Flexipoints__c: vars.entryData.newPointsBalance,
+	
+	Club_Relationship__c: vars.clubRelationshipId
+}]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<salesforce:create doc:name="Create" doc:id="69ebbfb3-c079-4712-8003-d0a0f068aae0" config-ref="Salesforce_Config" type="schemes__c">
+			<salesforce:records ><![CDATA[#[vars.schemes]]]></salesforce:records>
+		</salesforce:create>
+		<logger level="INFO" doc:name="successfully updated new point balance" doc:id="ec2f9f0d-0d3a-42fc-adb3-03977247aa6a" message="successfully updated new point balance"/>
+	</sub-flow>
+</mule>

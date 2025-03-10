@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<sub-flow name="post-contact" doc:id="7df8a833-883c-4761-8394-87a186f521ef" >
+		
+		<salesforce:create type="Contact" doc:name="Create contact" doc:id="399d590c-e72e-4c90-8be8-73e0350ae244" config-ref="Salesforce_Config" target="contactResp">
+			<salesforce:records ><![CDATA[#[vars.contact]]]></salesforce:records>
+		</salesforce:create>
+		<choice doc:name="do we have the same contact info in sf" doc:id="984bc154-19a3-416e-a8d0-022abef76c58" >
+			<when expression="#[vars.contactResp.successful]">
+				<set-variable value="#[vars.contactResp.items[0].id]" doc:name="Set contact Id with new contact" doc:id="5722f4ab-d780-4015-b99e-86af13a78b6f" variableName="contactId"/>
+				<json-logger:logger doc:name="Set contact Id with new contact" doc:id="40b5405c-4c2e-43e8-abbd-fb9fa6399361" config-ref="JSON_Logger_Config" message='#["Set contact Id with new contact " ++ vars.contactId as String default ""]' tracePoint="AFTER_TRANSFORM"/>
+			
+</when>
+			<otherwise >
+				<set-variable value="#[vars.contactResp.items[0].payload.errors[0].duplicateResult.matchResults[0].matchRecords[0].record.Id]" doc:name="Set contact Id with existing contact" doc:id="99ecf7ca-d4db-43e8-94cf-3ea7feedd43f" variableName="contactId"/>
+				<json-logger:logger doc:name="Set contact Id with existing contact " doc:id="623b1722-3b71-4ee4-bbbe-b7cb3027201e" config-ref="JSON_Logger_Config" message='#["Set contact Id with existing contact " ++ vars.contactId as String default ""]'/>
+			
+</otherwise>
+		</choice>
+	</sub-flow>
+	
+	
+	
+	</mule>

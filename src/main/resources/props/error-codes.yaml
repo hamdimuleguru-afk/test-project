@@ -1,0 +1,47 @@
+error:
+  any: 
+    code: "API-S001" # Code for undhandled exception
+    sendNotification: "true"
+  badRequest:
+    code: "API-C001" # Bad Request or missing parameters from Client Request
+    sendNotification: "false"
+  notFound:
+    code: "API-C002" # Resource not found or available from the server
+    sendNotification: "false"
+  notAllowed:
+    code: "API-C003" # Client request is not allowed on the API/Application
+    sendNotification: "false"    
+  notAcceptable:
+    code: "API-C004" # Client request is not acceptable on the API/Application
+    sendNotification: "false"     
+  unsupportedMediaType:
+    code: "API-C005" # Client\'s payload is not supported by the API
+    sendNotification: "false"           
+  notImplemented:
+    code: "API-S006" # Client is accessing a not implemented functionalities
+    sendNotification: "false"      
+  invalidCredentials:
+    code: "API-C020" # Credential provided are invalid or not working
+    sendNotification: "false"
+  dbTranscoConnectivity:
+    code: "API-S100" # API could not connect to the database, due to credentials issue or server is not reachable
+    sendNotification: "true"
+  dbTranscoBadSQLSyntax:
+    code: "API-S101" # Check SQL Syntax
+    sendNotification: "true"
+  HTTPS:     
+    BAD_REQUEST:
+       code: "API-C002" # bad request error
+       sendNotification: "false"
+    ANY:
+      code: "API-C003" # Technical error
+      sendNotification: "false"    
+      
+  HTTP:     
+    BAD_REQUEST:
+       code: "API-C002" # bad request error
+       sendNotification: "false"
+    ANY:
+      code: "API-C003" # Technical error
+      sendNotification: "false"    
+    

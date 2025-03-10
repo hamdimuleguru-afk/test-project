@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+		
+	<sub-flow name="post-account-purchases" doc:id="85a1ef13-acf8-4aa6-afce-5b99f2608cf7" doc:description="product-details-salesforce">
+		<ee:transform doc:name="post purchase with ctrackman relationship id" doc:id="1a0a10db-4001-45a4-bbbe-4fcf8a443583">
+					<ee:message>
+					</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="purchase" ><![CDATA[%dw 2.0
+output application/java 
+---
+[{
+  "Confirmed_At__c": (payload.purchase.confirmedAt as DateTime ) default null,// as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"} ,
+  "Created_at__c": (payload.purchase.created_at as DateTime )default null, //as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"}  ,
+  "Fully_paid_at__c": (payload.purchase.fullyPaidAt as DateTime )default null,// as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"}  ,
+  "Purchase_ID__c": payload.purchase.id  ,
+  "Reference__c": payload.purchase.reference  ,
+  "Status__c": payload.purchase.status  ,
+  "Total_Paid__c": payload.purchase.totalPaid  ,
+  "Total__c": payload.purchase.total  ,
+  "Trackman_Relationship__c": vars.accountId
+}]]]></ee:set-variable>
+			</ee:variables>
+				</ee:transform>
+		<salesforce:create type="Purchases__c" doc:name="Create purchase" doc:id="115cc8cf-97a8-42ac-8b1d-0892c7e89d4c" config-ref="Salesforce_Config" target="purchaseResponseId" targetValue="#[payload.items[0].id]">
+			<salesforce:records ><![CDATA[#[vars.purchase]]]></salesforce:records>
+		</salesforce:create>
+		<choice doc:name="we have booking line items" doc:id="97f2f90d-9421-45f6-9f59-cf8dc90b9c2e" >
+			<when expression="#[vars.requestData.purchase.lineItems? and !(isEmpty(vars.requestData.purchase.lineItems ))]">
+				<foreach doc:name="For Each" doc:id="45c209ed-9457-4e68-8c52-38eee711124d" collection="#[vars.requestData.purchase.lineItems]">
+					<ee:transform doc:name="post line items with purchase id" doc:id="5d78ee39-4308-42dc-9d60-b22167f43911">
+					<ee:message>
+					</ee:message>
+						<ee:variables >
+							<ee:set-variable variableName="purchaseLine" ><![CDATA[%dw 2.0
+output application/java
+---
+[{
+  "Base_Price__c": payload.basePrice,
+  "Bay_ID__c": payload.booking.bay.id,
+  "Bay_Option_ID__c": payload.booking.bayOption.id,
+  "Bay_Option_Name__c": payload.booking.bayOption.name,
+  "Bay_Ref__c": payload.booking.bay.ref,
+  "Booking_End__c": (payload.booking.end as DateTime )default null,// as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
+  "Booking_ID__c": payload.booking.id,
+  "Booking_Start__c": (payload.booking.start as DateTime )default null,// as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
+  "Booking_Status__c": payload.booking.status,
+  "Booking_Type__c": payload.booking.'type',
+  "Created_at__c": (payload.booking.created_at as DateTime ) default null,//as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
+  "Descriptor__c": payload.descriptor,
+  "Discounted_Price__c": payload.discountedPrice,
+  "Duration__c": payload.booking.bayOption.duration,
+  //"Number_of_Players__c": sizeOf(payload.booking.playerOptions),
+  "Price__c": payload.price,
+  "Purchase__c": vars.purchaseResponseId,
+  "Subtitle__c": payload.booking.bayOption.subtitle,
+
+  "Type__c": payload.'type'
+}]]]></ee:set-variable>
+						</ee:variables>
+				</ee:transform>
+					<salesforce:create type="Purchase_Line_Item__c" doc:name="Create purchase line item" doc:id="99ca7804-aa43-4005-bbb0-3fa0f6cf1eda" config-ref="Salesforce_Config" target="purchaseLineResponse">
+						<salesforce:records ><![CDATA[#[vars.purchaseLine]]]></salesforce:records>
+					</salesforce:create>
+					<choice doc:name="Choice" doc:id="04ee5219-a873-4d94-b982-d6f240456d93" >
+						<when expression='#[%dw 2.0&#10;output application/json&#10;---&#10;vars.purchaseLine[0].Type__c=="booking" &#10;and vars.purchaseLine[0].Booking_Type__c =="bay"  &#10;and !(isEmpty(payload.booking.playerOptions))]'>
+							<ee:transform doc:name="post players" doc:id="1e321b21-d004-450e-af1f-702e7b0eec06">
+								<ee:message>
+								</ee:message>
+								<ee:variables >
+									<ee:set-variable variableName="players" ><![CDATA[%dw 2.0
+output application/java
+---
+payload.booking.playerOptions map (item,index) ->{
+  "Booking_Line_Item__c": vars.purchaseLineResponse.items[0].id,
+  "Id__c": item.id,
+	
+
+  "Name__c": item.name,
+  "Quantity__c": item.quantity,
+  "Subtitle__c": item.subtitle
+}]]></ee:set-variable>
+								</ee:variables>
+							</ee:transform>
+							<salesforce:create doc:name="Create" doc:id="47927de2-1b71-48f6-acea-57aee9f3de60" config-ref="Salesforce_Config" type="Players__c" target="playersResponse">
+								<salesforce:records ><![CDATA[#[vars.players]]]></salesforce:records>
+							</salesforce:create>
+							<json-logger:logger doc:name="players created" doc:id="49d5307d-4b61-4f0a-8cc6-da9320d8e5a4" config-ref="JSON_Logger_Config" message='#["players created"]' tracePoint="FLOW">
+								<json-logger:content ><![CDATA[#["players created"]]]></json-logger:content>
+							</json-logger:logger>
+						</when>
+						<otherwise >
+							<json-logger:logger doc:name="no players to post" doc:id="913c3dc0-763c-4e81-8bda-aad7c70c9f27" config-ref="JSON_Logger_Config" message='#["no players to post"]' tracePoint="FLOW">
+								<json-logger:content ><![CDATA[#["no players to post"]]]></json-logger:content>
+							</json-logger:logger>
+						</otherwise>
+					</choice>
+				</foreach>
+			</when>
+			<otherwise >
+				<json-logger:logger doc:name="purchase dont have purchase line items" doc:id="3df2613c-940a-4071-931e-579a40d76119" config-ref="JSON_Logger_Config" message='#["purchase dont have purchase line items"]' tracePoint="FLOW">
+					<json-logger:content ><![CDATA[#["purchase dont have purchase line items"]]]></json-logger:content>
+				</json-logger:logger>
+			</otherwise>
+		</choice>
+	
+</sub-flow>
+	
+</mule>

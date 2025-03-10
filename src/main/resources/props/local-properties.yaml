@@ -1,0 +1,14 @@
+api:
+  id: "19958300"
+
+httpListener:
+  port: "8081"
+  host: "0.0.0.0"
+  path: "/*"
+  idleTimeout: "30000"
+
+tlsTrustStore:
+  path: "tls/truststore.jks"
+
+tlsContext:
+  path: "tls/bglkeystore.jks"

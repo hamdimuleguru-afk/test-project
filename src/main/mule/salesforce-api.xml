@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:cloudhub="http://www.mulesoft.org/schema/mule/cloudhub" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd  http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd http://www.mulesoft.org/schema/mule/cloudhub http://www.mulesoft.org/schema/mule/cloudhub/current/mule-cloudhub.xsd http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+    <flow name="salesforce-api-main">
+        <http:listener config-ref="HTTP_Listener_config" path="${httpListener.path}">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="salesforce-api-config" />
+        <error-handler ref="error-handling-apikit" />
+    </flow>
+    <flow name="get:\healthCheck:salesforce-api-config" doc:id="089c1118-ec02-4603-bcc5-43ab7712804d">
+        <ee:transform doc:name="healthCheck" doc:id="cdc791dc-34b1-42a2-8eec-75f099908f3e">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "api-name":"bgl-salesforce-api",
+  "status": "UP",
+  "timestamp": now()
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+        <error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="post:\trackman\accounts:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for post account" doc:id="cb9bc33b-bc3a-4310-b286-3de8a1b47f0b" config-ref="JSON_Logger_Config" message="#[&quot;received request for post account&quot;]">
+            <json-logger:content><![CDATA[#["received request for post account"]]]></json-logger:content>
+        </json-logger:logger>
+        <ee:transform doc:name="set entryData" doc:id="c77c360d-985b-4d4f-aaee-551da095fbc6" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="entryData" ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="post-account" doc:id="adaf50e4-554e-4ba2-b670-6ad11e5854b9" name="post-account" />
+        <json-logger:logger doc:name="End logger for post account" doc:id="ef2051d8-daef-49c5-b10f-0569ecf2ad90" config-ref="JSON_Logger_Config" message="#[&quot;End logger for post account&quot;]" tracePoint="END">
+            <json-logger:content><![CDATA[#["end logger for post account"]]]></json-logger:content>
+        </json-logger:logger>
+        <error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="get:\trackman\accounts\(accountId):salesforce-api-config">
+        <json-logger:logger doc:name="Received request for get trackman account" doc:id="f728b203-f196-4da1-8da0-a399b6357660" config-ref="JSON_Logger_Config" message="#[&quot;Received request for get trackman account  for : &quot; ++ attributes.uriParams.'accountId' default '']">
+            <json-logger:content><![CDATA[#["Received request for get trackman account  for : " ++ attributes.uriParams.'accountId' default '']]]></json-logger:content>
+        </json-logger:logger>
+        <ee:transform doc:name="set vars">
+            <ee:variables>
+                <ee:set-variable variableName="accountId">attributes.uriParams.'accountId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="get-accountFlow" doc:id="a726a9b7-f756-47e3-ad38-91e9eb9d1b9f" name="get-accountFlow" />
+        <json-logger:logger doc:name="End logger for get trackman account" doc:id="35cbce78-8a56-4f54-9f83-00a54c8f729b" config-ref="JSON_Logger_Config" message='#["End request get trackman account  for :" ++ vars.accountId default ""]' tracePoint="END">
+            <json-logger:content><![CDATA[#["End request get trackman account  for :" ++ vars.accountId default ""]]]></json-logger:content>
+        </json-logger:logger>
+        <error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="put:\trackman\accounts\(accountId):salesforce-api-config">
+        <json-logger:logger doc:name="Received request for put trackman account" doc:id="ef831d70-ed35-4d14-b288-37573bd61374" config-ref="JSON_Logger_Config" message="#[&quot;Received request put trackman account for : &quot; ++ attributes.uriParams.'accountId' default '']">
+            <json-logger:content><![CDATA[#["Received request put trackman account for : " ++ attributes.uriParams.'accountId' default '']]]></json-logger:content>
+        </json-logger:logger>
+        <ee:transform doc:name="set vars">
+            <ee:variables>
+                <ee:set-variable variableName="accountId">attributes.uriParams.'accountId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="put-account" doc:id="3416fe53-0ba7-4997-8af4-38ee02dbc793" name="put-account" />
+        <json-logger:logger doc:name="End logger put trackman account" doc:id="b165088f-3452-4b1e-833d-e4235d732b4d" config-ref="JSON_Logger_Config" message='#["Received request put trackman account  for :" ++ vars.accountId default ""]' tracePoint="END">
+            <json-logger:content><![CDATA[#["Received request put trackman account for :" ++ vars.accountId default ""]]]></json-logger:content>
+        </json-logger:logger>
+        <error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="post:\trackman\accounts\(accountId)\purchases:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for post account purchases" doc:id="b5a8c495-4ce0-40ba-9e0d-971c383588bf" config-ref="JSON_Logger_Config" message="#[&quot;Received request for post account purchases for : &quot; ++ attributes.uriParams.'accountId' default '']">
+            <json-logger:content><![CDATA[#["Start logger for post account "]]]></json-logger:content>
+        </json-logger:logger>
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="accountId"><![CDATA[attributes.uriParams.'accountId']]></ee:set-variable>
+                <ee:set-variable variableName="requestData"><![CDATA[payload]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="post-account-purchases" doc:id="84803878-b8df-41aa-a28c-48295722d22d" name="post-account-purchases" />
+        <json-logger:logger doc:name="End logger for post account purchases " doc:id="d579e6eb-5c58-423f-8a24-2da45f3a59ee" config-ref="JSON_Logger_Config" message="#[&quot;End logger for post account purchases  for :&quot; ++ vars.accountId default &quot;&quot;]" tracePoint="END">
+            <json-logger:content><![CDATA[#["end logger for post account purchases  for :" ++ vars.accountId default ""]]]></json-logger:content>
+        </json-logger:logger>
+        <error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="post:\esp\accounts\search:application\json:salesforce-api-config">
+		<json-logger:logger doc:name="Received request for search account " doc:id="6d1c3558-cf44-438d-85be-48357196db50" config-ref="JSON_Logger_Config" message='#["Received request for search account "]'>
+			<json-logger:content><![CDATA[#["Start logger for search account"]]]></json-logger:content>
+		</json-logger:logger>
+		<flow-ref doc:name="search-esp-accountSub_Flow" doc:id="b3241f77-8084-4d68-8ed6-8ac2adb6dc50" name="search-esp-accountSub_Flow"/>
+		<json-logger:logger doc:name="End logger for search account" doc:id="24209e5e-df83-4b41-ac85-c520582422b9" config-ref="JSON_Logger_Config" message='#["End logger for search account"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for search account"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+	<flow name="get:\esp\accounts\(accountId):salesforce-api-config">
+        <json-logger:logger doc:name="Received request for  get esp account" doc:id="c0945e32-5d47-4bec-b7d4-e6ef692ddd3c" config-ref="JSON_Logger_Config" message='#["Received request for get esp account"]'>
+			<json-logger:content><![CDATA[#["Start logger for get esp account"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set account id">
+            <ee:variables>
+				<ee:set-variable variableName="accountId" ><![CDATA[attributes.uriParams.'accountId']]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+		<flow-ref doc:name="get-esp-accountFlow" doc:id="4ab38171-653c-4ed9-a678-b7b0c27b4668" name="get-esp-accountFlow"/>
+		<json-logger:logger doc:name="End logger for  get esp account" doc:id="79abbf99-a438-410c-9118-c8ee9fe99cc1" config-ref="JSON_Logger_Config" message='#["End logger for  get account"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for  get account"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+	<flow name="post:\esp\accounts:application\json:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for  post account" doc:id="e423b11b-60cf-4fa2-aa78-569bcdcdacbe" config-ref="JSON_Logger_Config" message='#["Received request for post account"]'>
+			<json-logger:content><![CDATA[#["Start logger for post account"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set entryData">
+            <ee:message>
+            </ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="entryData" ><![CDATA[payload]]></ee:set-variable>
+			</ee:variables>
+        </ee:transform>
+		<flow-ref doc:name="post-esp-accountSub_Flow" doc:id="a6350d30-80b2-4e3f-87ea-e67cf9239d48" name="post-esp-accountSub_Flow"/>
+		<json-logger:logger doc:name="End logger for  post account" doc:id="795433fe-5a52-42e8-b99b-6c731422f576" config-ref="JSON_Logger_Config" message='#["End logger for  post account"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for  post account"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+	<flow name="put:\esp\accounts\(accountId):application\json:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for  put account" doc:id="e94601d7-ed56-4814-85c9-1529fae62739" config-ref="JSON_Logger_Config" message='#["Received request for put  account"]'>
+			<json-logger:content><![CDATA[#["Start logger for put  account"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set entryData /accountId">
+            <ee:variables>
+                <ee:set-variable variableName="accountId"><![CDATA[attributes.uriParams.'accountId']]></ee:set-variable>
+				<ee:set-variable variableName="entryData" ><![CDATA[payload]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="put-esp-account" doc:id="a7bed160-670c-4864-af91-c42d76dd944a" name="put-esp-account"/>
+		<json-logger:logger doc:name="End logger for  put account" doc:id="74dcee5d-bd61-4312-b2ee-edabd59aca5b" config-ref="JSON_Logger_Config" message='#["End logger for  put  account"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for  put  account"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="delete:\esp\accounts\(accountId):salesforce-api-config" doc:id="46be97b9-ce63-44c3-9216-4efc77efb6f2">
+    <!-- Étape 1 : Récupérer l'ID de l'enregistrement basé sur accountId -->
+    <json-logger:logger doc:name="Received request for delete account" doc:id="157152ca-baa0-4ec1-89d2-0ffc22074b3e" config-ref="JSON_Logger_Config" message='#["Received request for delete account"]'>
+			<json-logger:content><![CDATA[#["Start logger for delete account"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set accountId">
+        <ee:variables>
+            <ee:set-variable variableName="accountId">attributes.uriParams.'accountId'</ee:set-variable>
+        </ee:variables>
+    </ee:transform>
+
+    <!-- Étape 2 : Extraire l'ID de l'enregistrement -->
+
+    <!-- Étape 3 : Supprimer l'enregistrement basé sur l'ID -->
+		<flow-ref doc:name="delete-esp-accountSub_Flow" doc:id="88707b1f-4e1a-439d-b45e-7b78b73e6bae" name="delete-esp-accountSub_Flow"/>
+		<json-logger:logger doc:name="End logger for delete account" doc:id="4fd495a0-faa9-4037-8352-e3d435e80162" config-ref="JSON_Logger_Config" message='#["End logger for  delete  account"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for  delete  account"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+</flow>
+	<flow name="post:\esp\accounts\(accountId)\orders:application\json:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for post orders " doc:id="5d99b78f-7430-4fd5-a17b-a2399c3af6c4" config-ref="JSON_Logger_Config" message='#["Received request for post orders"]'>
+			<json-logger:content><![CDATA[#["Start logger for post orders"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="accountId"><![CDATA[attributes.uriParams.'accountId']]></ee:set-variable>
+				<ee:set-variable variableName="entryData" ><![CDATA[payload]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="post-esp-account-orderSub_Flow" doc:id="cc5ed3ec-f667-4ace-8ba6-9ff627f66527" name="post-esp-account-orderSub_Flow"/>
+		<json-logger:logger doc:name="End logger for post orders " doc:id="64c1a5d6-ddf9-4923-b55b-45e43c71e65c" config-ref="JSON_Logger_Config" message='#["End logger for post orders "]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for post orders "]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+	<flow name="put:\esp\accounts\(accountId)\orders\(orderId):application\json:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for put orders " doc:id="9ee7cc46-edbd-4f2c-938e-108d0e186744" config-ref="JSON_Logger_Config" message='#["Received request for put orders"]'>
+			<json-logger:content><![CDATA[#["Start logger for put orders"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set entryData and variables">
+            <ee:variables>
+                <ee:set-variable variableName="accountId"><![CDATA[attributes.uriParams.'accountId']]></ee:set-variable>
+                <ee:set-variable variableName="orderId"><![CDATA[attributes.uriParams.'orderId']]></ee:set-variable>
+				<ee:set-variable variableName="entryData" ><![CDATA[payload]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+		<flow-ref doc:name="put-esp-orderSub_Flow" doc:id="6406e081-265a-4d1c-83ed-bb61e6ca8ca1" name="put-esp-orderSub_Flow"/>
+		<json-logger:logger doc:name="End logger for  put orders " doc:id="9ade7a9f-5993-4caa-a128-4916bc35de05" config-ref="JSON_Logger_Config" message='#["End logger for put  orders "]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for put orders "]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+    <flow name="delete:\esp\accounts\(accountId)\orders\(orderId):salesforce-api-config">
+        <json-logger:logger doc:name="Received request for delete orders" doc:id="c3f6bfba-d8c0-4e69-b06c-537c9955bbd9" config-ref="JSON_Logger_Config" message='#["Received request for delete orders"]'>
+			<json-logger:content><![CDATA[#["Start logger for delete orders"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set orderId">
+            <ee:variables>
+                <ee:set-variable variableName="accountId">attributes.uriParams.'accountId'</ee:set-variable>
+                <ee:set-variable variableName="orderId">attributes.uriParams.'orderId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <flow-ref doc:name="delete-account-orderSub_Flow" doc:id="5c1deb01-482b-42a8-89bb-e6a78cf95c52" name="delete-account-orderSub_Flow"/>
+		<json-logger:logger doc:name="End logger for  delete  order" doc:id="7367fae9-c7f1-4266-b4f7-8f2c5af5e568" config-ref="JSON_Logger_Config" message='#["End logger for  delete  order"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for  delete  order"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+	<flow name="post:\esp\accounts\(accountId)\usage:application\json:salesforce-api-config">
+        <json-logger:logger doc:name="Received request for post usage" doc:id="4b2e3531-ed6a-4ca7-a257-1d0f4945d6e6" config-ref="JSON_Logger_Config" message='#["Received request for post usage"]'>
+			<json-logger:content><![CDATA[#["Start logger for post usage"]]]></json-logger:content>
+		</json-logger:logger>
+		<ee:transform doc:name="set account id">
+            <ee:variables>
+                <ee:set-variable variableName="accountId">attributes.uriParams.'accountId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+		<flow-ref doc:name="post-usage-Flow" doc:id="f8ec6bff-3bd3-4729-b949-a034b0e7767c" name="post-usage-Flow"/>
+		<json-logger:logger doc:name="End logger for post usage" doc:id="cecd6afb-0284-4d54-bf6e-39c698fe8537" config-ref="JSON_Logger_Config" message='#["End logger for post usage"]' tracePoint="END" >
+			<json-logger:content ><![CDATA[#["end logger for post usage"]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handling-app" />
+    </flow>
+</mule>

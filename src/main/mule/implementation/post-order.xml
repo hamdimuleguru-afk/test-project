@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+	<sub-flow name="post-order" doc:id="c19a7da6-5a98-4881-98a6-639a637f2ce0" >
+		<salesforce:create type="Order__c" doc:name="Create" doc:id="d044e246-ae40-4539-80fc-8ab415145dfc" config-ref="Salesforce_Config" target="orderResp">
+			<salesforce:records><![CDATA[#[vars.order]]]></salesforce:records>
+		</salesforce:create>
+		<set-variable value="#[vars.orderResp.items[0].id]" doc:name="Set order Id" doc:id="17159506-e870-49ad-8b8e-3dbea1b17c5e" variableName="orderId" />
+		<json-logger:logger doc:name="Set order Id with new order" doc:id="f72b3cfb-1d97-4cd2-b8dd-65ec37f8cbb2" config-ref="JSON_Logger_Config" message='#["Set order Id with new order " ++ vars.orderId as String default ""]' tracePoint="AFTER_TRANSFORM" />
+	</sub-flow>
+</mule>

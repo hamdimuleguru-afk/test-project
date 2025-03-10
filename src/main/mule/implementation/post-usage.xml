@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="post-usage-Flow" doc:id="0a38f349-48a2-499d-8999-51913f440bff" >
+		<ee:transform doc:name="prepare payload" doc:id="f96a5afd-5139-4398-b8e1-af9b14008789" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+[
+{
+  Date_and_Time__c: (payload.Date ++ "T" ++ payload.Time) as DateTime default null,
+  Activity__c: payload.Activity,
+  Resource__c: payload.Resource,
+//  Description__c: if (payload.AddrCode contains "-") payload.AddrCode splitBy "-"[1] else null,
+  Number__c: payload.People as Number default 0,
+  Amount__c: payload.People as Number default 0,
+  Arrived__c: payload.Arrived,
+  Club_Relationship__c: payload.UUID
+}]
+
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:create doc:name="Create usage" doc:id="0240671d-a459-497c-ae7d-9254845525b0" config-ref="Salesforce_Config" type="Usage__c"/>
+		<ee:transform doc:name="set response" doc:id="0258dda4-e110-4ec6-a79e-7f2a9a45d233" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	success: payload.items[0].payload.success,
+	(message: payload.items[0].message) if (!isEmpty(payload.items[0].message))  ,
+	id: payload.items[0].id
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>

@@ -1,0 +1,29 @@
+api:
+  id: "19958300"
+
+httpListener:
+  port: "8081"
+  host: "0.0.0.0"
+  path: "/*"
+  idleTimeout: "30000"
+
+tlsTrustStore:
+  path: "tls/truststore.jks"
+
+tlsContext:
+  path: "tls/bglkeystore.jks"
+
+sfb2c:
+  host: "burhill.lightning.force.com"
+  port: "443"
+  protocol: "HTTPS"
+  timeout: "10000"
+  reconnectionAttempt: "2"
+  reconnectionFrequency: "2000"
+  adjQtyResponseTimeout: "25000"
+  addItems:
+    path: "s/{site}/dw/shop/v22_4/baskets/{basket_id}/items"
+    method: "POST"
+  getCart:
+    path: "s/{site}/dw/shop/v22_4/baskets/{basket_id}"
+    method: "GET"

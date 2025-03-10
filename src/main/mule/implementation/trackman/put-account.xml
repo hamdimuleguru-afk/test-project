@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+		
+	<sub-flow name="put-account" doc:id="e3f897af-43af-4de4-85d5-d6b7d726cee3" doc:description="product-details-salesforce">
+		<ee:transform doc:name="update trackman account" doc:id="e7e0fc78-c1ac-4530-a2a1-d5492e4e009d" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "CreatedDate": payload.user.created_at ,
+  "Current_Balance__c": payload.user.balances[0].amount ,
+  "Date_Registered__c": payload.user.created_at  ,
+  "Email__c": payload.user.email ,
+  "First_Name__c": payload.user.firstName ,
+  "Id": payload.user.id ,
+  "IsDeleted": payload.user.blocked,
+  "Last_Name__c": payload.user.lastName ,
+  "Marketing_Opt_In__c": payload.user.venueData.marketingOptIn ,
+  "Name": payload.user.lastName ,
+  "Telephone__c": payload.user.telephone,
+  "User_ID__c": payload.user.id
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:update doc:name="Update" doc:id="1fc052de-2fdb-4292-8bff-744c84b0893b" config-ref="Salesforce_Config" type="Trackman_Relationship__c"/>
+		<ee:transform doc:name="response" doc:id="cf08894e-f31c-4db6-abdf-3b75d3e81732" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	
+</sub-flow>
+	
+</mule>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="get-accountFlow" doc:id="10a1cbb4-b010-413f-9e1e-c9bca695ca01" >
+		<salesforce:query doc:name="Query get trackman  account info" doc:id="dd2daa62-83d6-484e-8e94-d29ea7849146" config-ref="Salesforce_Config">
+			<salesforce:salesforce-query ><![CDATA[SELECT 
+CreatedDate,Current_Balance__c,Date_Registered__c,Email__c,First_Name__c,Id,Last_Name__c,Marketing_Opt_In__c,Name,Telephone__c,User_ID__c FROM Trackman_Relationship__c WHERE Email__c =':accountId']]></salesforce:salesforce-query>
+			<salesforce:parameters ><![CDATA[#[output application/java
+---
+{
+	"accountId" : vars.accountId
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<ee:transform doc:name="set response" doc:id="f0b6a0d1-363c-4f74-b40a-c20808036c04">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>

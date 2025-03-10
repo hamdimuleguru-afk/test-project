@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:tracking="http://www.mulesoft.org/schema/mule/ee/tracking" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd">
+	<sub-flow name="get-esp-accountFlow" doc:id="35257417-3e96-4796-b756-018c845fd016" >
+		<salesforce:query doc:name="get esp account by account id" doc:id="3393f19a-b129-42d6-8bc4-58333bb077bd" config-ref="Salesforce_Config">
+			<salesforce:salesforce-query ><![CDATA[SELECT Birthdate__c,
+       Club_Relationship_Salesforce_ID__c,
+       Club__c,
+       CreatedById,
+       CreatedDate,
+       Customer__c,
+       Date_Entered_ESP__c,
+       Email__c,
+       ESP_Address_Code__c,
+       ESP_Comms_Opt_In_Alerts__c,
+       ESP_Comms_Opt_In_Correspondance__c,
+       ESP_Comms_Opt_in_Expiry_Date__c,
+       ESP_Comms_Opt_In_Marketing__c,
+       ESP_Comms_Opt_In_News__c,
+       First_Name__c,
+       Gender__c,
+       Group_1__c,
+       Group_2__c,
+       Home_Phone__c,
+       Id,
+       IsDeleted,
+       LastModifiedById,
+       LastModifiedDate,
+       LastReferencedDate,
+       LastViewedDate,
+       Last_Name__c,
+       Last_Visit__c,
+       Levy_Balance__c,
+       Membership_Number__c,
+       Mobile__c,
+       Name,
+       Other_Phone__c,
+       Private_Home_Phone__c,
+       Private_Mobile__c,
+       Private_Other_Phone__c,
+       Private_Work_Phone__c,
+       Sales_Balance__c,
+       Subs_Balance__c,
+       SystemModstamp,
+       Total_all_balances__c,
+       Type__c,
+       Web_Registered__c,
+       Work_Phone__c,
+       customer__r.Email,
+       customer__r.Id,
+       customer__r.FirstName,
+       customer__r.LastName,
+       customer__r.HomePhone,
+       customer__r.MobilePhone,
+       customer__r.OtherPhone,
+       customer__r.Phone,
+       customer__r.Alias__c,
+       customer__r.Dear__c,
+       customer__r.MailingCity,
+       customer__r.MailingCountry,
+       customer__r.MailingPostalCode,
+       customer__r.MailingStreet,
+       customer__r.MailingState,
+       customer__r.Birthdate,
+       customer__r.GenderIdentity,
+       ( SELECT Current_Flexipoints__c  from schemes__r LIMIT 1 )
+FROM Club_Relationship__c
+WHERE Id =':accountId']]></salesforce:salesforce-query>
+			<salesforce:parameters ><![CDATA[#[output application/java
+---
+{
+	accountId : vars.accountId
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<choice doc:name="Choice" doc:id="b0932c8e-7734-4773-a673-8bd5b50bdca3" >
+			<when expression="#[sizeOf(payload)&gt; 0]">
+				<ee:transform doc:name="Transform Message" doc:id="eb30a243-d8e3-467c-880a-77ab0d210667">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+fun convertBool (x) = if (x == true) "y" else "n"
+---
+{
+  AddrCode: payload[0].ESP_Address_Code__c default "",
+    clubId: p('clubsMapp.' ++ payload[0].Club__c),
+  customer_id: payload[0].Customer__c default "",
+  UUID: payload[0].Club_Relationship_Salesforce_ID__c default "",
+  //Relationship: payload[0].Type__c default "",
+  //Title: payload[0].Customer__r.Dear__c default "",
+  Surname: payload[0].Last_Name__c default "",
+  FirstName: payload[0].First_Name__c default "",
+  Alias: payload[0].Customer__r.Alias__c default "",
+  Salutation: payload[0].Customer__r.Dear__c default "",
+  Company: payload[0].Customer__r.MailingStreet default "",
+  Addr1: payload[0].Customer__r.MailingStreet default "",
+  Addr2: "",
+  Addr3: "",
+  City: payload[0].Customer__r.MailingCity default "",
+  County: payload[0].Customer__r.MailingState default "",
+  PostCode: payload[0].Customer__r.MailingPostalCode default "",
+  Country: payload[0].Customer__r.MailingCountry default "",
+  Email: payload[0].Email__c default "",
+  RecType: payload[0].Type__c default "",
+  MembNo: payload[0].Membership_Number__c default "",
+  Phone1: payload[0].Customer__r.HomePhone default "",
+  Phone2: payload[0].Customer__r.MobilePhone default "",
+  Phone3: payload[0].Other_Phone__c default "",
+  Mobile: payload[0].Mobile__c default "",
+  Gender: payload[0].Gender__c default "",
+  
+  DateOfBirth: payload[0].Birthdate__c default "",
+  Age: 2024 - (payload[0].Birthdate__c as Date {format: "yyyy-MM-dd"}).year default null,
+  WebReg: payload[0].Web_Registered__c default "",
+  OptInDate: payload[0].Date_Entered_ESP__c default "",
+  AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) ,
+  CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
+  NewsOptIn: convertBool(payload[0].ESP_Comms_Opt_In_News__c),
+  MarketingOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Marketing__c),
+  M2Type: null,
+  M2TDesc: null,
+  M1Type: null,
+  M1TDesc: null,
+  MType: payload[0].Type__c default "",
+  MTDesc: "",
+  DateJoined: payload[0].Date_Entered_ESP__c ,
+  RenewalDate: null,
+  DateResigned: null,
+  ResignedReason: "",
+  LastStatementDate: null,
+  StatementNo: "",
+  LastPayDate: null,
+  LockerNumber: "",
+  MFlag0: "",
+  MFlag1: "",
+  MFlag2: "",
+  MFlag3: "",
+  MFlag4: "",
+  MFlag5: "",
+  MFlag6: "",
+  MFlag7: "",
+  MFlag8: "",
+  SubsBalance: payload[0].Subs_Balance__c default 0,
+  SalesBalance: payload[0].Sales_Balance__c default 0,
+  LevyBalance: payload[0].Levy_Balance__c default 0,
+  newPointsBalance: (payload[0].Schemes__r[0].Current_Flexipoints__c as Number) default 0
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Transform Message" doc:id="03089c87-2fde-46b4-a150-a2374ed66e20" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+	</sub-flow>
+</mule>
+

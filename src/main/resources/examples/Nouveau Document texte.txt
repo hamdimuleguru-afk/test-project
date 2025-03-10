@@ -1,0 +1,135 @@
+{
+    "venue": {
+        "id": 4,
+        "name": "Fake Venue",
+        "slug": "fake-venue"
+    },
+    "purchase": {
+        "id": 1374,
+        "reference": "p_wDX4oMuamxyQIaeGP2",
+        "status": "paid",
+        "created_at": "2024-08-27T15:32:49.000Z",
+        "fullyPaidAt": "2024-08-27T15:33:15.000Z",
+        "confirmedAt": "2024-08-27T15:32:50.000Z",
+        "total": 1225,
+        "totalPaid": 1225,
+        "tax": {
+            "ADDITIVE": {},
+            "INCLUSIVE": {
+                "VAT 20": 204
+            }
+        },
+        "user": {
+            "id": 12194,
+            "email": "johnsmith@ygb.golf",
+            "confirmed": true,
+            "telephone": null,
+            "firstName": "John",
+            "lastName": "Smith",
+            "created_at": "2024-02-02T11:11:56.000Z",
+            "blocked": false,
+            "balances": []
+        },
+      	"lineItems": [
+            {
+              	"type": "product",
+              	"reference": "li_QKslMCEvP7Hd3jqTx",
+                "__component": "purchase-line-item.product",
+                "price": 225,
+                "basePrice": 250,
+                "discountedPrice": 225,
+                "group": "li_UPwmRFIrX9Jn4wwpr",
+                "descriptor": "Americano",
+                "tax": {
+                    "ADDITIVE": {},
+                    "INCLUSIVE": {
+                        "VAT 20": 37
+                    }
+                },
+                "category": "product>americano",
+                "notes": "",
+                "quantity": 1,
+                "status": "confirmed",
+                "appliedDiscounts": {
+                	"11": 25
+                }
+            },
+            {
+              	"type": "booking",
+              	"reference": "li_UPwmRFIrX9Jn4wwpr",
+                "__component": "purchase-line-item.booking",
+                "price": 1000,
+                "basePrice": 1000,
+                "discountedPrice": 1000,
+                "group": "li_UPwmRFIrX9Jn4wwpr",
+                "descriptor": "Booking #521919",
+                "tax": {
+                    "ADDITIVE": {},
+                    "INCLUSIVE": {
+                        "VAT 20": 167
+                    }
+                },
+                "category": "bay>1 hour",
+                "notes": "",
+                "quantity": 1,
+                "status": "confirmed",
+                "appliedDiscounts": {},
+                "booking": {
+					  "id": 521920,
+					  "type": "bay",
+					  "start": "2024-08-28T12:00:00.000Z",
+					  "status": "confirmed",
+					  "created_at": "2024-08-28T11:36:31.000Z",
+					  "playerOptions": [
+						{
+						  "id": 3,
+						  "name": "Child",
+						  "subtitle": "Under 16",
+						  "quantity": 1
+						},
+						{
+						  "id": 8,
+						  "name": "Adult",
+						  "subtitle": "16 +",
+						  "quantity": 1
+						}
+					  ],
+					  "end": "2024-08-28T12:30:00.000Z",
+					  "range": {
+						"id": 1
+					  },
+					  "bay": {
+						"id": 61,
+						"ref": "6"
+					  },
+					  "bayOption": {
+						"id": 175,
+						"name": "30 Mins",
+						"duration": 1,
+						"subtitle": "50 Balls Included"
+					  }
+					}
+            }
+        ],
+        "payments": [
+            {
+                "id": 1271,
+                "amount": 1250,
+                "status": "complete",
+                "reference": "expos_KOXkD2vAIk4qwmohJgqyVrN83",
+                "descriptor": "POS payment.",
+                "chargeType": {
+                    "id": 2,
+                    "name": "POS",
+                    "type": "EXTERNAL"
+                }
+            }
+        ],
+        "discounts": [
+          {
+            "id": 11,
+            "name": "Gold Member bar discount"
+          }
+        ]
+    }
+}
