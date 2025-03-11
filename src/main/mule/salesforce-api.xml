@@ -13,21 +13,6 @@
         <apikit:router config-ref="salesforce-api-config" />
         <error-handler ref="error-handling-apikit" />
     </flow>
-    <flow name="get:\healthCheck:salesforce-api-config" doc:id="089c1118-ec02-4603-bcc5-43ab7712804d">
-        <ee:transform doc:name="healthCheck" doc:id="cdc791dc-34b1-42a2-8eec-75f099908f3e">
-            <ee:message>
-                <ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-{
-  "api-name":"bgl-salesforce-api",
-  "status": "UP",
-  "timestamp": now()
-}]]></ee:set-payload>
-            </ee:message>
-        </ee:transform>
-        <error-handler ref="error-handling-app" />
-    </flow>
     <flow name="post:\trackman\accounts:salesforce-api-config">
         <json-logger:logger doc:name="Received request for post account" doc:id="cb9bc33b-bc3a-4310-b286-3de8a1b47f0b" config-ref="JSON_Logger_Config" message="#[&quot;received request for post account&quot;]">
             <json-logger:content><![CDATA[#["received request for post account"]]]></json-logger:content>
