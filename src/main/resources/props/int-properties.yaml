@@ -20,10 +20,3 @@ sfb2c:
   timeout: "10000"
   reconnectionAttempt: "2"
   reconnectionFrequency: "2000"
-  adjQtyResponseTimeout: "25000"
-  addItems:
-    path: "s/{site}/dw/shop/v22_4/baskets/{basket_id}/items"
-    method: "POST"
-  getCart:
-    path: "s/{site}/dw/shop/v22_4/baskets/{basket_id}"
-    method: "GET"
