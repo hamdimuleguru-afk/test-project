@@ -28,9 +28,6 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        Group_2__c,
        Home_Phone__c,
        Id,
-       IsDeleted,
-       LastModifiedById,
-       LastModifiedDate,
        LastReferencedDate,
        LastViewedDate,
        Last_Name__c,
@@ -51,6 +48,18 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        Type__c,
        Web_Registered__c,
        Work_Phone__c,
+       Member_Type_2_Cat_Num__c,
+       Member_Type_2__c,
+       Member_Type_1_Cat_Num__c,
+       Member_Type_1__c,
+       MemberTypeCatNum__c,
+       Member_Type__c,
+       Renewal_Date__c,
+       Date_Resigned__c,
+       Resigned_Reason__c,
+       Locker_Number__c,
+       CoCode__c,
+       Company_Name__c,
        customer__r.Email,
        customer__r.Id,
        customer__r.FirstName,
@@ -60,6 +69,7 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        customer__r.OtherPhone,
        customer__r.Phone,
        customer__r.Alias__c,
+       customer__r.Title,
        customer__r.Dear__c,
        customer__r.MailingCity,
        customer__r.MailingCountry,
@@ -68,7 +78,11 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        customer__r.MailingState,
        customer__r.Birthdate,
        customer__r.GenderIdentity,
-       ( SELECT Current_Flexipoints__c  from schemes__r LIMIT 1 )
+       customer__r.MailingAddress_text__c,
+       customer__r.MailingAddress_text_2__c,
+       customer__r.Age_Text__c,
+       
+       ( SELECT Current_Flexipoints__c  from schemes__r ORDER  BY CreatedDate DESC LIMIT 1  )
 FROM Club_Relationship__c
 WHERE Id =':accountId']]></salesforce:salesforce-query>
 			<salesforce:parameters ><![CDATA[#[output application/java
@@ -83,23 +97,23 @@ WHERE Id =':accountId']]></salesforce:salesforce-query>
 			<ee:message>
 				<ee:set-payload><![CDATA[%dw 2.0
 output application/json
-fun convertBool (x) = if (x == true) "y" else "n"
+fun convertBool (x) = if (x == "true" or x) "y" else "n"
 ---
 {
   AddrCode: payload[0].ESP_Address_Code__c default "",
-    clubId: p('clubsMapp.' ++ payload[0].Club__c),
+  clubId: p('clubsMapp.' ++ payload[0].Club__c),
   customer_id: payload[0].Customer__c default "",
-  UUID: payload[0].Club_Relationship_Salesforce_ID__c default "",
+  UUID: vars.accountId default "",
   //Relationship: payload[0].Type__c default "",
-  //Title: payload[0].Customer__r.Dear__c default "",
+  Title: payload[0].Customer__r.Title default "",
   Surname: payload[0].Last_Name__c default "",
   FirstName: payload[0].First_Name__c default "",
   Alias: payload[0].Customer__r.Alias__c default "",
   Salutation: payload[0].Customer__r.Dear__c default "",
-  Company: payload[0].Customer__r.MailingStreet default "",
+  
   Addr1: payload[0].Customer__r.MailingStreet default "",
-  Addr2: "",
-  Addr3: "",
+  Addr3: payload[0].Customer__r.MailingAddress_text_2__c default "",
+  Addr2: payload[0].Customer__r.MailingAddress_text__c default "",
   City: payload[0].Customer__r.MailingCity default "",
   County: payload[0].Customer__r.MailingState default "",
   PostCode: payload[0].Customer__r.MailingPostalCode default "",
@@ -107,34 +121,38 @@ fun convertBool (x) = if (x == true) "y" else "n"
   Email: payload[0].Email__c default "",
   RecType: payload[0].Type__c default "",
   MembNo: payload[0].Membership_Number__c default "",
+  
   Phone1: payload[0].Customer__r.HomePhone default "",
-  Phone2: payload[0].Customer__r.MobilePhone default "",
+  Phone2: payload[0].Work_Phone__c default "", //check query
+  
   Phone3: payload[0].Other_Phone__c default "",
   Mobile: payload[0].Mobile__c default "",
-  Gender: payload[0].Gender__c default "",
   
+  Gender: payload[0].Gender__c default "",  
   DateOfBirth: payload[0].Birthdate__c default "",
-  Age: 2024 - (payload[0].Birthdate__c as Date {format: "yyyy-MM-dd"}).year default null,
-  WebReg: payload[0].Web_Registered__c default "",
-  OptInDate: payload[0].Date_Entered_ESP__c default "",
+  Age: payload[0].Customer__r.Age_Text__c as Number default "",
+  WebReg: convertBool(payload[0].Web_Registered__c) default "",
+  
+  OptInDate: payload[0].ESP_Comms_Opt_in_Expiry_Date__c default "", //check query
   AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) ,
   CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
   NewsOptIn: convertBool(payload[0].ESP_Comms_Opt_In_News__c),
   MarketingOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Marketing__c),
-  M2Type: null,
-  M2TDesc: null,
-  M1Type: null,
-  M1TDesc: null,
-  MType: payload[0].Type__c default "",
-  MTDesc: "",
-  DateJoined: payload[0].Date_Entered_ESP__c ,
-  RenewalDate: null,
-  DateResigned: null,
-  ResignedReason: "",
-  LastStatementDate: null,
+  
+  M2Type: payload[0].Member_Type_2_Cat_Num__c as Number default "",
+  M2TDesc: payload[0].Member_Type_2__c,
+  M1Type: payload[0].Member_Type_1_Cat_Num__c as Number default "",
+  M1TDesc: payload[0].Member_Type_1__c,
+  MType: payload[0].MemberTypeCatNum__c as Number default "",
+  MTDesc: payload[0].Member_Type__c,
+  DateJoined: payload[0].Date_Entered_ESP__c as  Date {format: "yyyy-MM-dd"} default null, 
+  RenewalDate: payload[0].Renewal_Date__c as  Date {format: "yyyy-MM-dd"} default null,
+  DateResigned: payload[0].Date_Resigned__c as  Date {format: "yyyy-MM-dd"} default null,
+  ResignedReason: payload[0].Resigned_Reason__c as  Date {format: "yyyy-MM-dd"} default null,
+  LastStatementDate: payload[0].Last_Visit__c as  Date {format: "yyyy-MM-dd"} default null,
   StatementNo: "",
   LastPayDate: null,
-  LockerNumber: "",
+  LockerNumber: payload[0].Locker_Number__c,
   MFlag0: "",
   MFlag1: "",
   MFlag2: "",
@@ -147,6 +165,8 @@ fun convertBool (x) = if (x == true) "y" else "n"
   SubsBalance: payload[0].Subs_Balance__c default 0,
   SalesBalance: payload[0].Sales_Balance__c default 0,
   LevyBalance: payload[0].Levy_Balance__c default 0,
+  CoCode: payload[0].CoCode__c,
+  Company: payload[0].Company_Name__c,
   newPointsBalance: (payload[0].Schemes__r[0].Current_Flexipoints__c as Number) default 0
 }]]></ee:set-payload>
 			</ee:message>

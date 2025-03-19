@@ -51,6 +51,7 @@ WHERE Id =':accountId']]></salesforce:salesforce-query>
 output application/java
 ---
 [{
+	Id : vars.contactInfo[0].Customer__c,
 	"Email": vars.entryData.Email,
 	"FirstName": vars.entryData.FirstName,
 	"LastName": vars.entryData.Surname,
@@ -59,16 +60,21 @@ output application/java
 	"OtherPhone": vars.entryData.Phone3,
 	"Phone": vars.entryData.Mobile,
 	"Alias__c": vars.entryData.Alias,
+	"Title":vars.entryData.Title,
 	"Dear__c": vars.entryData.Salutation,
 	"MailingCity": vars.entryData.City,
 	"MailingCountry" : vars.entryData.Country,
 	"MailingPostalCode": vars.entryData.PostCode ,
 	"MailingStreet": vars.entryData.Addr1,
 	"MailingState":  vars.entryData.County,
+	"MailingAddress_text__c": vars.entryData.Addr2,
+	"MailingAddress_text_2__c":  vars.entryData.Addr3,
 	"Birthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
 	"GenderIdentity": vars.entryData.Gender,
-	Id : vars.contactInfo[0].Customer__c
-}]]]></ee:set-variable>
+	 Age_Text__c :vars.entryData.Age as String default ""
+
+}]
+]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
 				<salesforce:update doc:name="Update Contact" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Contact" target="ContactResp">
@@ -84,40 +90,51 @@ output application/java
 fun bool(x) = if (x as String =="y") true else false
 ---
 [{
-
-  Id : vars.contactInfo[0].Id,
-  Customer__c: vars.contactInfo[0].Customer__c,
-  ESP_Address_Code__c: vars.entryData.AddrCode,
- 
-   Group_1__c: vars.entryData.M1Type as String default "",
-  Group_2__c: vars.entryData.M2Type as String default "",
-  Type__c: vars.entryData.MType as String default "",
-  Membership_Number__c: vars.entryData.MembNo,
-  Date_Entered_ESP__c: vars.entryData.DateJoined as Date { format: "yyyy-MM-dd" } default null,
-  Web_Registered__c: bool(vars.entryData.WebReg),
-  ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date { format: "yyyy-MM-dd" } default null,
-  ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
-  ESP_Comms_Opt_In_Correspondance__c: bool(vars.entryData.CorrespondenceOptIn),
-  ESP_Comms_Opt_In_News__c: bool(vars.entryData.NewsOptIn),
-  ESP_Comms_Opt_In_Marketing__c: bool(vars.entryData.MarketingOptIn),
-  //Total_all_balances__c: vars.entryData.SubsBalance + vars.entryData.SalesBalance + vars.entryData.LevyBalance,
-  Subs_Balance__c: vars.entryData.SubsBalance,
-  Sales_Balance__c: vars.entryData.SalesBalance,
-  Levy_Balance__c: vars.entryData.LevyBalance,
-  Last_Visit__c: vars.entryData.LastStatementDate  as Date { format: "yyyy-MM-dd" } default null ,
-  Birthdate__c: vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
-  Email__c: vars.entryData.Email,
-  First_Name__c: vars.entryData.FirstName,
-  Last_Name__c: vars.entryData.Surname,
-  Home_Phone__c: vars.entryData.Phone1,
-  Mobile__c: vars.entryData.Mobile,
-  Other_Phone__c: vars.entryData.Phone3,
-  Work_Phone__c: vars.entryData.Phone2,
-  Private_Home_Phone__c: bool(vars.entryData.Phone1),
-  Private_Work_Phone__c: bool(vars.entryData.Phone2),
-  Private_Mobile__c: bool(vars.entryData.Mobile),
-  Private_Other_Phone__c: bool(vars.entryData.Phone3),
-  Gender__c: vars.entryData.Gender
+    Id : vars.accountId,
+    Club__c: vars.clubId,
+	Customer__c: vars.contactId,
+	ESP_Address_Code__c: vars.entryData.AddrCode,
+	// Club_Relationship_Salesforce_ID__c: vars.entryData.Relationship,	
+    Group_1__c: vars.entryData.M1Type as String,
+	Group_2__c: vars.entryData.M2Type as String,
+	Type__c: vars.entryData.RecType as String,
+	Membership_Number__c: vars.entryData.MembNo,
+	Date_Entered_ESP__c: vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
+	Web_Registered__c: bool(vars.entryData.WebReg),
+	ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date {	format: "yyyy-MM-dd"} default null,
+	ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
+	ESP_Comms_Opt_In_Correspondance__c: bool(vars.entryData.CorrespondenceOptIn),
+	ESP_Comms_Opt_In_News__c: bool(vars.entryData.NewsOptIn),
+	ESP_Comms_Opt_In_Marketing__c: bool(vars.entryData.MarketingOptIn),
+    Subs_Balance__c: vars.entryData.SubsBalance,
+	Sales_Balance__c: vars.entryData.SalesBalance,
+	Levy_Balance__c: vars.entryData.LevyBalance,
+	Last_Visit__c: vars.entryData.LastStatementDate  as Date {format: "yyyy-MM-dd"} default null,
+	Birthdate__c: vars.entryData.DateOfBirth as Date {	format: "yyyy-MM-dd"} default null,
+	Email__c: vars.entryData.Email,
+	First_Name__c: vars.entryData.FirstName,
+	Last_Name__c: vars.entryData.Surname,
+	Home_Phone__c: vars.entryData.Phone1,
+	Mobile__c: vars.entryData.Mobile,
+	Other_Phone__c: vars.entryData.Phone3,
+	Work_Phone__c: vars.entryData.Phone2,
+	Private_Home_Phone__c: bool(vars.entryData.Phone1),
+	Private_Work_Phone__c: bool(vars.entryData.Phone2),
+	Private_Mobile__c: bool(vars.entryData.Mobile),
+	Private_Other_Phone__c: bool(vars.entryData.Phone3),
+	Gender__c: vars.entryData.Gender,	
+	Member_Type_2_Cat_Num__c: vars.entryData.M2Type as String default "",
+	Member_Type_2__c: vars.entryData.M2TDesc,
+	Member_Type_1_Cat_Num__c: vars.entryData.M1Type as String default "",
+	Member_Type_1__c: vars.entryData.M1TDesc,
+	MemberTypeCatNum__c: vars.entryData.MType as String default "",
+	Member_Type__c: vars.entryData.MTDesc,
+	Renewal_Date__c: vars.entryData.RenewalDate as Date {format: "yyyy-MM-dd"} default null,
+	Date_Resigned__c: vars.entryData.DateResigned as Date {format: "yyyy-MM-dd"} default null,
+	Resigned_Reason__c: vars.entryData.ResignedReason,
+	Locker_Number__c: vars.entryData.LockerNumber,
+	CoCode__c : vars.entryData.CoCode,
+	Company_Name__c : vars.entryData.Company
 }
 ]]]></ee:set-variable>
 			</ee:variables>
@@ -126,23 +143,42 @@ fun bool(x) = if (x as String =="y") true else false
 			<salesforce:records><![CDATA[#[vars.accountReq]]]></salesforce:records>
 		</salesforce:update>
 			</route>
+			<route >
+				<ee:transform doc:name="Transform Message" doc:id="c9156ad8-8d04-4d75-a48f-44fc998b7b65" >
+					<ee:message >
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="schemes" ><![CDATA[%dw 2.0
+output application/java
+---
+[{ 
+	Current_Flexipoints__c: vars.entryData.newPointsBalance,	
+	Club_Relationship__c: vars.accountId
+}]]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<salesforce:create type="schemes__c" doc:name="Create" doc:id="b2175ef1-9020-4136-bbca-69a9383131bb" config-ref="Salesforce_Config" target="schemesResp">
+					<salesforce:records ><![CDATA[#[vars.schemes]]]></salesforce:records>
+				</salesforce:create>
+			</route>
 		</scatter-gather>
 		<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b" >
-			<when expression="#[vars.ContactResp.successful and vars.accountResp.successful]" >
+			<when expression="#[vars.ContactResp.successful and vars.accountResp.successful and vars.schemesResp.successful]" >
 				<ee:transform doc:name="set response" doc:id="810ec3a0-1a36-489b-b63c-a122adc90a9e" >
 					<ee:message >
 						<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 ---
 {
-	success: true,
+	message: "Account updated successfully.",
+	"accountId": vars.accountId
 }]]></ee:set-payload>
 					</ee:message>
 				</ee:transform>
 			</when>
 			<otherwise >
-				<set-variable value='#["error while updating account and contact"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
-				<raise-error doc:name="Raise error" doc:id="37db7937-7ae4-4534-b89f-2e81819b357a" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account" />
+				<set-variable value='#[vars.accountResp.items[0].exception.detailMessage default  vars.ContactResp.items[0].exception.detailMessage default vars.schemesResp.items[0].exception.detailMessage      default "error while updating account"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
+				<raise-error doc:name="Raise error" doc:id="37db7937-7ae4-4534-b89f-2e81819b357a" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</otherwise>
 		</choice>
 	</sub-flow>

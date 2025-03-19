@@ -48,5 +48,14 @@ vars.getOrderResp map ((item) -> item.Id)]]></ee:set-variable>
 				</salesforce:delete>
 			</when>
 		</choice>
+		<logger level="INFO" doc:name="Logger" doc:id="117abbcd-45cd-475b-ba89-42f2d39a1bb3" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="55be08be-f1b2-435e-a652-3e50cb6756c5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+"message": if (payload.successful) "order deleted successfully." else "unable to delete order"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
 	</sub-flow>
 </mule>

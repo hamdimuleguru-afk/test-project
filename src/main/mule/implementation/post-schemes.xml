@@ -14,8 +14,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 output application/java
 ---
 [{ 
-	Current_Flexipoints__c: vars.entryData.newPointsBalance,
-	
+	Current_Flexipoints__c: vars.entryData.newPointsBalance,	
 	Club_Relationship__c: vars.clubRelationshipId
 }]]]></ee:set-variable>
 			</ee:variables>

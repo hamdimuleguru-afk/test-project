@@ -11,12 +11,13 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 	vars.accountId
 ]]]]></salesforce:ids>
 		</salesforce:delete>
+		<logger level="INFO" doc:name="Logger" doc:id="41804ce9-ffc6-413b-9c97-771908d999be" message="#[payload]"/>
 		<ee:transform doc:name="Transform Message" doc:id="ed496bbc-d8fb-4162-901c-3c27070c3b6d" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 ---
-payload]]></ee:set-payload>
+"message": if (payload.successful) "account deleted successfully." else "unable to delete account"]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
 	</sub-flow>

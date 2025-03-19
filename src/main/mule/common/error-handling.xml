@@ -117,7 +117,7 @@ p('error.notImplemented.code')]]></ee:set-variable>
 	
 	
 	<error-handler name="error-handling-app" doc:id="ed70edeb-2890-4205-9c0d-1aabd5413766" >
-		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a35138d0-1b86-42e4-9136-b2679d02be48" type="HTTP:BAD_REQUEST,APP:ACCOUNT_CREATION_ERROR,APP:ACCOUNT_ORDER_LINES_CREATION_ERROR">
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a35138d0-1b86-42e4-9136-b2679d02be48" type="HTTP:BAD_REQUEST,APP:ACCOUNT_CREATION_ERROR,APP:ACCOUNT_ORDER_LINES_CREATION_ERROR,APP:ACCOUNT_UPDATE_ERROR">
 			<ee:transform doc:name="Set HTTP Status = 400 &amp; errCode" doc:id="a6aaa893-eb7e-4995-82fe-8a984681ee1c" >
 				<ee:message />
 				<ee:variables >
