@@ -200,7 +200,7 @@ payload]]></ee:set-variable>
                 <ee:set-variable variableName="orderId">attributes.uriParams.'orderId'</ee:set-variable>
             </ee:variables>
         </ee:transform>
-        <flow-ref doc:name="delete-account-orderSub_Flow" doc:id="5c1deb01-482b-42a8-89bb-e6a78cf95c52" name="delete-account-orderSub_Flow"/>
+        <flow-ref doc:name="delete-account-orderSub_Flow" doc:id="5c1deb01-482b-42a8-89bb-e6a78cf95c52" name="delete-order-orderSub_Flow"/>
 		<json-logger:logger doc:name="End logger for  delete  order" doc:id="7367fae9-c7f1-4266-b4f7-8f2c5af5e568" config-ref="JSON_Logger_Config" message='#["End logger for  delete  order"]' tracePoint="END" >
 			<json-logger:content ><![CDATA[#["end logger for  delete  order"]]]></json-logger:content>
 		</json-logger:logger>

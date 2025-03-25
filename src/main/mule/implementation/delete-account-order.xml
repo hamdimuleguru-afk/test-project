@@ -5,7 +5,7 @@
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
-	<sub-flow name="delete-ordeer-orderSub_Flow" doc:id="a27b5e86-c119-4b2b-8b06-5c79890356c5" >
+	<sub-flow name="delete-order-orderSub_Flow" doc:id="a27b5e86-c119-4b2b-8b06-5c79890356c5" >
 		<flow-ref doc:name="delete-orderLine" doc:id="a8ccf84f-f613-4f4a-aff8-656a44dca1b3" name="delete-orderLine"/>
 		<salesforce:delete doc:name="Delete Order by Id" doc:id="c86f8d6c-a60b-4597-bdb2-7b36db855578" config-ref="Salesforce_Config">
 			<salesforce:ids><![CDATA[#[[vars.orderId]]]]></salesforce:ids>
