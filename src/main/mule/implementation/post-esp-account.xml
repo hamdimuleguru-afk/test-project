@@ -32,7 +32,6 @@ output application/java
 	"MailingAddress_text__c": vars.entryData.Addr2,
 	"MailingAddress_text_2__c":  vars.entryData.Addr3,
 	"Birthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
-	"GenderIdentity": vars.entryData.Gender,
 	 Age_Text__c :vars.entryData.Age as String default ""
 }]]]></ee:set-variable>
 				<ee:set-variable variableName="clubId" ><![CDATA[%dw 2.0
@@ -95,6 +94,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Resigned_Reason__c: vars.entryData.ResignedReason,
 	Locker_Number__c: vars.entryData.LockerNumber,
 	CoCode__c : vars.entryData.CoCode,
+	"Gender__c": vars.entryData.Gender,
 	Company_Name__c : vars.entryData.Company
 }]]]></ee:set-variable>
 			</ee:variables>
@@ -121,7 +121,7 @@ output application/json
 				<flow-ref doc:name="post-schemes" doc:id="d2453fb9-15c5-47b5-83f5-634189de771a" name="post-schemes" target="postSchemes"/>
 			</when>
 			<otherwise>
-				<set-variable value='#[if (payload.items[0].exception.detailMessage contains("Customer__c")) vars.contactResp.items[0].exception.detailMessage else payload.items[0].exception.detailMessage]' doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (payload.items[0].exception.detailMessage contains("Customer__c")) vars.contactResp.items[0].exception.detailMessage &#10;else if  (payload.items[0].exception.detailMessage contains("Club__c")) ("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else payload.items[0].exception.detailMessage]' doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>
 				<raise-error doc:name="Raise error" doc:id="c32b77f6-43b4-4df4-8cfd-47fd02896354" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account"/>
 			</otherwise>
 		</choice>
