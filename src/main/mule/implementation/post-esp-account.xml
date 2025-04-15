@@ -18,9 +18,9 @@ output application/java
 	"FirstName": vars.entryData.FirstName,
 	"LastName": vars.entryData.Surname,
 	"HomePhone": vars.entryData.Phone1,
-	"MobilePhone": vars.entryData.Phone2,
+	"MobilePhone": vars.entryData.Mobile, //fix
 	"OtherPhone": vars.entryData.Phone3,
-	"Phone": vars.entryData.Mobile,
+	"Phone": vars.entryData.Phone2, //fix
 	"Alias__c": vars.entryData.Alias,
 	"Title":vars.entryData.Title,
 	"Dear__c": vars.entryData.Salutation,
@@ -55,7 +55,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Customer__c: vars.contactId,
 	ESP_Address_Code__c: vars.entryData.AddrCode,
 	// Club_Relationship_Salesforce_ID__c: vars.entryData.Relationship,	
-    Group_1__c: vars.entryData.M1Type as String,
+    Group_1__c: vars.entryData.M1Type as String, //duplication line 38
 	Group_2__c: vars.entryData.M2Type as String,
 	Type__c: vars.entryData.RecType as String,
 	Membership_Number__c: vars.entryData.MembNo,
