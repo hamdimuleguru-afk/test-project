@@ -1,0 +1,9 @@
+%dw 2.0
+
+type auto_a27b5e86_c119_4b2b_8b06_5c79890356c5_Output_Variables_getOrderResp = Array<{ _?: java_lang_Object }>
+type java_lang_Object = {|  |} {"typeAlias": "Object",
+"class": "java.lang.Object",
+"typeId": "java.lang.Object"}
+
+
+

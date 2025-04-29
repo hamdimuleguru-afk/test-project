@@ -19,7 +19,7 @@ output application/java
 //  Description__c: if (payload.AddrCode contains "-") payload.AddrCode splitBy "-"[1] else null,
   Number__c: payload.People as Number default 0,
   Amount__c: payload.People as Number default 0,
-  Arrived__c: payload.Arrived,
+  Arrived__c: payload.Arrived, 
   Club_Relationship__c: payload.UUID
 }]
 
@@ -27,9 +27,11 @@ output application/java
 			</ee:message>
 		</ee:transform>
 		<salesforce:create doc:name="Create usage" doc:id="0240671d-a459-497c-ae7d-9254845525b0" config-ref="Salesforce_Config" type="Usage__c"/>
-		<ee:transform doc:name="set response" doc:id="0258dda4-e110-4ec6-a79e-7f2a9a45d233" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
+		<choice doc:name="Choice" doc:id="d5f21608-7aa6-424e-8068-da3f75e22c9c" >
+			<when expression="#[payload.successful]">
+				<ee:transform doc:name="set response" doc:id="0258dda4-e110-4ec6-a79e-7f2a9a45d233">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
 {
@@ -39,5 +41,11 @@ output application/json
 }]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
+			</when>
+			<otherwise >
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;payload.items[0].exception.detailMessage]' doc:name="errorDesc" doc:id="8b861705-9896-4d20-bd7c-beff2b8a7578" variableName="errorDesc" />
+				<raise-error doc:name="Raise error" doc:id="28f9dcbc-77c4-4909-9b27-15ff62442934" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account" />
+			</otherwise>
+		</choice>
 	</sub-flow>
 </mule>

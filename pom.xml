@@ -4,7 +4,7 @@
 
 	<groupId>2ff2860b-661e-446c-b946-96ef3e8634b1</groupId>
 	<artifactId>bgl-salesforce-api</artifactId>
-	<version>1.1.15</version>
+	<version>1.1.16</version>
 	<packaging>mule-application</packaging>
 	<name>bgl-salesforce-api</name>
 	<!-- 	<parent> -->
@@ -58,12 +58,7 @@
 	</build>
 
 	<dependencies>
-		<dependency>
-			<groupId>2ff2860b-661e-446c-b946-96ef3e8634b1</groupId>
-			<artifactId>json-logger</artifactId>
-			<version>2.1.0</version>
-			<classifier>mule-plugin</classifier>
-		</dependency>
+
 		<dependency>
 			<groupId>com.mulesoft.modules</groupId>
 			<artifactId>mule-secure-configuration-property-module</artifactId>

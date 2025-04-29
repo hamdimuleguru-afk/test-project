@@ -11,6 +11,6 @@ http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/m
 			<salesforce:records><![CDATA[#[vars.order]]]></salesforce:records>
 		</salesforce:create>
 		<set-variable value="#[vars.orderResp.items[0].id]" doc:name="Set order Id" doc:id="17159506-e870-49ad-8b8e-3dbea1b17c5e" variableName="orderId" />
-		<json-logger:logger doc:name="Set order Id with new order" doc:id="f72b3cfb-1d97-4cd2-b8dd-65ec37f8cbb2" config-ref="JSON_Logger_Config" message='#["Set order Id with new order " ++ vars.orderId as String default ""]' tracePoint="AFTER_TRANSFORM" />
+		<logger level="INFO" doc:name="Set order Id with new order" doc:id="08cfcdb2-17c4-4f49-bc71-44bacb214cb7" message='#["Set order Id with new order " ++ vars.orderId as String default ""]'/>
 	</sub-flow>
 </mule>

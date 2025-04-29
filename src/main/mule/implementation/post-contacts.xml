@@ -15,12 +15,12 @@ http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/m
 		<choice doc:name="do we have the same contact info in sf" doc:id="984bc154-19a3-416e-a8d0-022abef76c58" >
 			<when expression="#[vars.contactResp.successful]">
 				<set-variable value="#[vars.contactResp.items[0].id]" doc:name="Set contact Id with new contact" doc:id="5722f4ab-d780-4015-b99e-86af13a78b6f" variableName="contactId"/>
-				<json-logger:logger doc:name="Set contact Id with new contact" doc:id="40b5405c-4c2e-43e8-abbd-fb9fa6399361" config-ref="JSON_Logger_Config" message='#["Set contact Id with new contact " ++ vars.contactId as String default ""]' tracePoint="AFTER_TRANSFORM"/>
+				<logger level="INFO" doc:name="Set contact Id with new contact" doc:id="f3455c71-860f-4120-ada5-6f8916696e3d" message='#["Set contact Id with new contact " ++ vars.contactId as String default ""]'/>
 			
 </when>
 			<otherwise >
 				<set-variable value="#[vars.contactResp.items[0].payload.errors[0].duplicateResult.matchResults[0].matchRecords[0].record.Id]" doc:name="Set contact Id with existing contact" doc:id="99ecf7ca-d4db-43e8-94cf-3ea7feedd43f" variableName="contactId"/>
-				<json-logger:logger doc:name="Set contact Id with existing contact " doc:id="623b1722-3b71-4ee4-bbbe-b7cb3027201e" config-ref="JSON_Logger_Config" message='#["Set contact Id with existing contact " ++ vars.contactId as String default ""]'/>
+				<logger level="INFO" doc:name="Set contact Id with existing contact" doc:id="6222369e-a0ba-44e7-b240-3f69ecef2fb7" message='#["Set contact Id with existing contact " ++ vars.contactId as String default ""]'/>
 			
 </otherwise>
 		</choice>

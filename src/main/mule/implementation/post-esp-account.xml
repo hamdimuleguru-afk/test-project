@@ -55,8 +55,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Customer__c: vars.contactId,
 	ESP_Address_Code__c: vars.entryData.AddrCode,
 	// Club_Relationship_Salesforce_ID__c: vars.entryData.Relationship,	
-    Group_1__c: vars.entryData.M1Type as String, //duplication line 38
-	Group_2__c: vars.entryData.M2Type as String,
+
 	Type__c: vars.entryData.RecType as String,
 	Membership_Number__c: vars.entryData.MembNo,
 	Date_Entered_ESP__c: vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
@@ -69,7 +68,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
     Subs_Balance__c: vars.entryData.SubsBalance,
 	Sales_Balance__c: vars.entryData.SalesBalance,
 	Levy_Balance__c: vars.entryData.LevyBalance,
-	Last_Visit__c: vars.entryData.LastStatementDate  as Date {format: "yyyy-MM-dd"} default null,
+	
 	Birthdate__c: vars.entryData.DateOfBirth as Date {	format: "yyyy-MM-dd"} default null,
 	Email__c: vars.entryData.Email,
 	First_Name__c: vars.entryData.FirstName,
@@ -78,10 +77,10 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Mobile__c: vars.entryData.Mobile,
 	Other_Phone__c: vars.entryData.Phone3,
 	Work_Phone__c: vars.entryData.Phone2,
-	Private_Home_Phone__c: bool(vars.entryData.Phone1),
-	Private_Work_Phone__c: bool(vars.entryData.Phone2),
-	Private_Mobile__c: bool(vars.entryData.Mobile),
-	Private_Other_Phone__c: bool(vars.entryData.Phone3),
+//	Private_Home_Phone__c: bool(vars.entryData.Phone1),
+//	Private_Work_Phone__c: bool(vars.entryData.Phone2),
+//	Private_Mobile__c: bool(vars.entryData.Mobile),
+//	Private_Other_Phone__c: bool(vars.entryData.Phone3),
 	Gender__c: vars.entryData.Gender,	
 	Member_Type_2_Cat_Num__c: vars.entryData.M2Type as String default "",
 	Member_Type_2__c: vars.entryData.M2TDesc,

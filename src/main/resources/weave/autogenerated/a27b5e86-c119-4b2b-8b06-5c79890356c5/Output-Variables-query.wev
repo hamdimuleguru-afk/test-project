@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_a27b5e86_c119_4b2b_8b06_5c79890356c5_Output_Variables_query = Any
+

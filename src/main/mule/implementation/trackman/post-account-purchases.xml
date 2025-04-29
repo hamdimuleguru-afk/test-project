@@ -94,22 +94,16 @@ payload.booking.playerOptions map (item,index) ->{
 							<salesforce:create doc:name="Create" doc:id="47927de2-1b71-48f6-acea-57aee9f3de60" config-ref="Salesforce_Config" type="Players__c" target="playersResponse">
 								<salesforce:records ><![CDATA[#[vars.players]]]></salesforce:records>
 							</salesforce:create>
-							<json-logger:logger doc:name="players created" doc:id="49d5307d-4b61-4f0a-8cc6-da9320d8e5a4" config-ref="JSON_Logger_Config" message='#["players created"]' tracePoint="FLOW">
-								<json-logger:content ><![CDATA[#["players created"]]]></json-logger:content>
-							</json-logger:logger>
+							<logger level="INFO" doc:name="players created" doc:id="0ec13eec-1048-4224-8182-4b6727c4b732" message='#["players created"]'/>
 						</when>
 						<otherwise >
-							<json-logger:logger doc:name="no players to post" doc:id="913c3dc0-763c-4e81-8bda-aad7c70c9f27" config-ref="JSON_Logger_Config" message='#["no players to post"]' tracePoint="FLOW">
-								<json-logger:content ><![CDATA[#["no players to post"]]]></json-logger:content>
-							</json-logger:logger>
+							<logger level="INFO" doc:name="no players to post" doc:id="32734650-cb12-4006-9e6a-4f97150df8f3" message="no players to post"/>
 						</otherwise>
 					</choice>
 				</foreach>
 			</when>
 			<otherwise >
-				<json-logger:logger doc:name="purchase dont have purchase line items" doc:id="3df2613c-940a-4071-931e-579a40d76119" config-ref="JSON_Logger_Config" message='#["purchase dont have purchase line items"]' tracePoint="FLOW">
-					<json-logger:content ><![CDATA[#["purchase dont have purchase line items"]]]></json-logger:content>
-				</json-logger:logger>
+				<logger level="INFO" doc:name="purchase dont have purchase line items" doc:id="437f5892-a852-4d07-ae61-b22a02d552d0" message="purchase dont have purchase line items"/>
 			</otherwise>
 		</choice>
 	

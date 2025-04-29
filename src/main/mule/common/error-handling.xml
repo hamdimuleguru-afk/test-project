@@ -206,16 +206,11 @@ p('error.any.code')]]></ee:set-variable>
 	
 	<!-- This service is mandatory to create the REQUEST_APP_ERROR:BAD_TREATMENT Error and make the app buildable if no used -->
 	<!-- This service is mandatory to create the SAPI:BAD_REQUEST Error and make the app buildable if no used -->
-	<sub-flow name="error-handling:\response" doc:id="5674a96e-ba5f-47ba-8c65-a5d7138af873" >
-		<json-logger:logger doc:id="326a9754-1c0e-4996-a8f8-f43c757342a7" config-ref="JSON_Logger_Config" message="Transaction Failed!" tracePoint="END" doc:name="Failed Logger" priority="ERROR">
-			<json-logger:content ><![CDATA[#[import modules::JSONLoggerModule output application/json ---
-{
-    payload:  error.errorType.namespace as String ++ ":" ++ error.errorType.identifier as String ++ ", " ++  error.detailedDescription
-}]]]></json-logger:content>
-		</json-logger:logger>
-		<ee:transform doc:name="Set Error Response" doc:id="d593bc19-1429-44c4-b66d-28f0ddf29ab6">
-					<ee:message>
-						<ee:set-payload><![CDATA[%dw 2.0
+	<sub-flow name="error-handling:\response" doc:id="1e002152-b744-41db-9c13-6229f620232a" >
+		<logger level="ERROR" doc:name="Failed Logger" doc:id="9a7ef64b-4def-46a3-8d44-2db3d7b7d050" message="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  status: vars.httpStatus,&#10;  responseId: correlationId,&#10;  transactionDate: now(),&#10;  data: {&#10;  		errorCode: error.errorMessage.payload.error.code,&#10;		errorType: error.errorType.identifier as String,&#10;		errorDescription: vars.errorDesc default error.errorMessage.payload.error.message&#10;  }&#10;  &#10;  }]" />
+		<ee:transform doc:name="Set Error Response" doc:id="bd435ec5-b1e3-4d35-897c-5eb4853375e5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 ---
 {
@@ -223,15 +218,12 @@ output application/json
   responseId: correlationId,
   transactionDate: now(),
   data: {
-  		errorCode: vars.errCode,
+  		errorCode: error.errorMessage.payload.error.code,
 		errorType: error.errorType.identifier as String,
-		errorDescription: vars.errorDesc default error.detailedDescription
+		errorDescription: vars.errorDesc default error.errorMessage.payload.error.message
   }
 }]]></ee:set-payload>
-					</ee:message>
-				</ee:transform>
-		
-		
-		
+			</ee:message>
+		</ee:transform>
 	</sub-flow>
 </mule>

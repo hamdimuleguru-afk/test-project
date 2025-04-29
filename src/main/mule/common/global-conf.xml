@@ -7,7 +7,6 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
     <secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="591de553-2de9-462a-9972-a52eec9b5d1a" file="props/${mule.env}-secure-properties.yaml" key="${mule.key}">
         <secure-properties:encrypt algorithm="Blowfish" />
     </secure-properties:config>
-    <json-logger:config name="JSON_Logger_Config" doc:name="JSON Logger Config" doc:id="a3762da5-8d0f-4af3-9792-40d43f3d8077" environment="${mule.env}" />
     <api-gateway:autodiscovery apiId="${api.id}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="ad62b7d9-0004-4dbd-84a1-b3a67c72a866" flowRef="salesforce-api-main" />
 	<tls:context name="TLS_Context-truststore" doc:name="TLS Context" doc:id="f08a6512-52dd-492d-9ca8-ae8832fd9786" >
 		<tls:trust-store path="${tlsTrustStore.path}" password="${secure::tlsTrustStore.password}" type="jks" />
