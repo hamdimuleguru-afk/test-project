@@ -26,11 +26,8 @@ http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/
         <http:listener-connection host="${httpListener.host}" port="${httpListener.port}" protocol="HTTPS" connectionIdleTimeout="${httpListener.idleTimeout}" tlsContext="TLS_Context" />
     </http:listener-config>
     <apikit:config name="salesforce-api-config" api="resource::2ff2860b-661e-446c-b946-96ef3e8634b1:salesforce-api:1.0.7:raml:zip:salesforce-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
-	<http:request-config name="HTTP_Request_configuration_esp" doc:name="HTTP Request configuration" doc:id="bb8bc424-0214-4367-b2b6-dcc436447ccc" >
-		<http:request-connection protocol="${esp.protocol}" host="${esp.host}" port="#[vars.port]" tlsContext="TLS_Context-truststore-esp" usePersistentConnections="false">
-			<reconnection >
-				<reconnect blocking="false" />
-			</reconnection>
+	<http:request-config name="HTTP_Request_configuration_esp" doc:name="HTTP Request configuration" doc:id="bb8bc424-0214-4367-b2b6-dcc436447ccc" enableCookies="false" responseTimeout="30000">
+		<http:request-connection protocol="${esp.protocol}" host="${esp.host}" port="#[vars.port]" tlsContext="TLS_Context-truststore-esp" connectionIdleTimeout="300000">
 		</http:request-connection>
 		<http:default-headers >
 			<http:default-header key="X-Auth" value="${secure::esp.key}" />
