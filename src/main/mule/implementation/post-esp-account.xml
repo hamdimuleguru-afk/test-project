@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
-	xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:scripting="http://www.mulesoft.org/schema/mule/scripting"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
-http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/scripting http://www.mulesoft.org/schema/mule/scripting/current/mule-scripting.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
 	<sub-flow name="post-esp-accountSub_Flow" doc:id="8d9247e8-2868-42fb-848e-572209ca3759" >
 		<ee:transform doc:name="prepare contact payload" doc:id="e8d12f73-79e2-42e7-b61c-42b3291e9cb7" >
 			<ee:message >
@@ -41,7 +43,15 @@ p('clubs.' ++ vars.entryData.AddrCode[0 to 1])]]></ee:set-variable>
 			
 </ee:variables>
 		</ee:transform>
-		<flow-ref doc:name="post-contact" doc:id="03a7e296-fe8c-47aa-bb66-e2919cb1bf65" name="post-contact"/>
+		<try doc:name="Try" doc:id="b90f57fb-5075-40d3-bba6-36bcd00b0dd2" >
+			<flow-ref doc:name="post-contact" doc:id="03a7e296-fe8c-47aa-bb66-e2919cb1bf65" name="post-contact" />
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="967eebfb-a114-41f7-8c5e-ec238c8f5848" >
+					<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;error.exception.localizedMessage default error.exception.message]' doc:name="errorDesc" doc:id="31c7ac9e-2b8d-431a-8c4a-0bf48b79a8ed" variableName="errorDesc" />
+					<raise-error doc:name="Raise error" doc:id="17f53d8d-8fe6-4a62-ac40-71062a31c829" type="APP:CONTACT_CREATION_ERROR" description="error while creation a contact"/>
+				</on-error-propagate>
+			</error-handler>
+		</try>
 		<ee:transform doc:name="prepare payload" doc:id="9ff42d20-7ef3-4a6f-b421-057a457f2b88">
 			<ee:message>
 			</ee:message>
@@ -58,7 +68,8 @@ fun bool(x) = if ( x as String =="y" ) true else false
 
 	Type__c: vars.entryData.RecType as String,
 	Membership_Number__c: vars.entryData.MembNo,
-	Date_Entered_ESP__c: vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
+	Date_Joined__c : vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
+	
 	Web_Registered__c: bool(vars.entryData.WebReg),
 	ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date {	format: "yyyy-MM-dd"} default null,
 	ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
@@ -120,7 +131,7 @@ output application/json
 				<flow-ref doc:name="post-schemes" doc:id="d2453fb9-15c5-47b5-83f5-634189de771a" name="post-schemes" target="postSchemes"/>
 			</when>
 			<otherwise>
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (payload.items[0].exception.detailMessage contains("Customer__c")) vars.contactResp.items[0].exception.detailMessage &#10;else if  (payload.items[0].exception.detailMessage contains("Club__c")) ("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else payload.items[0].exception.detailMessage]' doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (payload.items[0].exception.message contains("Customer__c")) vars.contactResp.items[0].exception.message &#10;else if  (payload.items[0].exception.message contains("Club__c")) ("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else payload.items[0].exception.message]' doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>
 				<raise-error doc:name="Raise error" doc:id="c32b77f6-43b4-4df4-8cfd-47fd02896354" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account"/>
 			</otherwise>
 		</choice>

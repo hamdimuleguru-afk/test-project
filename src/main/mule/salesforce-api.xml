@@ -13,7 +13,58 @@
         <apikit:router config-ref="salesforce-api-config" />
         <error-handler ref="error-handling-apikit" />
     </flow>
-    <flow name="post:\trackman\accounts:salesforce-api-config">
+    <flow name="salesforce-apiFlow" doc:id="6a8acfbe-4410-416b-93e7-3981bb1fafcd" >
+		<salesforce:replay-channel-listener streamingChannel="/data/Club_Relationship__ChangeEvent" doc:name="Replay channel listener" doc:id="8ef469c6-6ad7-4452-bd8d-2b76a370c4d1" config-ref="Salesforce_Config" replayOption="ONLY_NEW"/>
+<choice doc:name="Choice" doc:id="ee4a843a-c69f-47ae-badf-356f4cae106d" >
+			<when expression='#[(payload.data.payload.ChangeEventHeader.changeType== "CREATE") &#10;or&#10; (!isEmpty(payload.data.payload.ChangeEventHeader.changedFields - "LastModifiedDate" -"BC_ID__c" - "LastModifiedById"))]'>
+				<ee:transform doc:name="set vars" doc:id="0bced27f-c739-4d52-859a-11e3110514b4">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="entryEvent"><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+				<ee:set-variable variableName="operation"><![CDATA[%dw 2.0
+output application/json
+---
+payload.data.payload.ChangeEventHeader.changeType]]></ee:set-variable>
+						<ee:set-variable variableName="accountId" ><![CDATA[payload.data.payload.ChangeEventHeader.recordIds[0]]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+				<flow-ref doc:name="get-esp-accountFlow" doc:id="d4fa15c1-8119-4f72-8b65-b7ce2a68816d" name="get-esp-accountFlow" />
+				<ee:transform doc:name="Transform Message" doc:id="309f02be-5683-4761-8fd1-e98cb2ce7e9a" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    "type": "notification",
+    "operation": vars.operation,
+    "id": vars.accountId
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="port" ><![CDATA[%dw 2.0
+output application/json
+---
+p('portsMapp.' ++ payload.clubId)]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<logger level="INFO" doc:name="before esp call logg" doc:id="2b4458d0-fbe9-477f-960f-2ff2e17d6ab0" message='#[{&#10;	status: "before send data to esp",&#10;	data: payload,&#10;	port: vars.port&#10;}]'/>
+				<http:request method="POST" doc:name="send notification to esp" doc:id="b05fec7d-a839-41fc-919e-5e7de39d9823" config-ref="HTTP_Request_configuration_esp" path="/mulesoft/notification">
+					<http:headers ><![CDATA[#[output application/java
+---
+{
+	"Content-Type" : "application/json"
+}]]]></http:headers>
+				</http:request>
+				<logger level="INFO" doc:name="notification sent to esp" doc:id="c607a5be-cf8d-489c-990f-17f57bb8ed93" message='#[{&#10;	status: "after send data to esp",&#10;	data: payload&#10;}]'/>
+			</when>
+		</choice>
+		<error-handler ref="error-handling-app" />
+	</flow>
+	<flow name="post:\trackman\accounts:salesforce-api-config">
         <logger level="INFO" doc:name="received request for post account trackman" doc:id="1a9bbb14-92a7-4632-a462-f33ae70440f6" message="received request for post account trackman"/>
 		<ee:transform doc:name="set entryData" doc:id="c77c360d-985b-4d4f-aaee-551da095fbc6" >
 			<ee:message >

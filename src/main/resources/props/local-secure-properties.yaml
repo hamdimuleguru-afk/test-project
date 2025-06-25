@@ -7,7 +7,8 @@ sfb2c:
   
 tlsTrustStore:
   password: "![gGhCvBo6ItR16Xcmf1TmXg==]"
-
+tlsTrustStoreEsp:
+  password: "![oD5kNOR5vlOHnikv2zQcfQ==]"
 tlsContext:
   alias: "![lnMwSIx2/T36XekUPxHNag==]"
   keyPassword: "![gGhCvBo6ItR16Xcmf1TmXg==]"

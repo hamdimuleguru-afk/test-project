@@ -41,14 +41,14 @@ output application/java
 [{
   //"CreatedDate": (vars.entryData.user.created_at as DateTime ) as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
   "Current_Balance__c": vars.entryData.user.balances[0].amount ,
-  "Date_Registered__c": (vars.entryData.user.created_at as Date ) ,
+  "Date_Registered__c": (vars.entryData.user.created_at as Date ) default null,
   "Email__c": vars.entryData.user.email ,
   "First_Name__c": vars.entryData.user.firstName ,
   "Contact__c" :vars.contactId, 
   "Last_Name__c": vars.entryData.user.lastName ,
   "Marketing_Opt_In__c": vars.entryData.user.venueData.marketingOptIn ,
   "Telephone__c": vars.entryData.user.telephone,
-  "User_ID__c": vars.entryData.user.id as String
+  "User_ID__c": vars.entryData.user.id as String default null
 }]]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>

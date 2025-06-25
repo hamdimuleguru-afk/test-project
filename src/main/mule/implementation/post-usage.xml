@@ -43,7 +43,7 @@ output application/json
 		</ee:transform>
 			</when>
 			<otherwise >
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;payload.items[0].exception.detailMessage]' doc:name="errorDesc" doc:id="8b861705-9896-4d20-bd7c-beff2b8a7578" variableName="errorDesc" />
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;payload.items[0].exception.message]' doc:name="errorDesc" doc:id="8b861705-9896-4d20-bd7c-beff2b8a7578" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="28f9dcbc-77c4-4909-9b27-15ff62442934" type="APP:ACCOUNT_CREATION_ERROR" description="error while creation an account" />
 			</otherwise>
 		</choice>

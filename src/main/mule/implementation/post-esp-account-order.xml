@@ -72,7 +72,7 @@ output application/json
 				<logger level="INFO" doc:name="Logger" doc:id="a647825b-0135-4681-b427-4d35545fde17" message="#[payload]"/>
 			</when>
 			<otherwise >
-				<set-variable value='#[payload.items.payload.errors[0].message[0] default ""]' doc:name="errorDesc" doc:id="2d0891d5-de51-4a05-87d7-9c854f223ce9" variableName="errorDesc" />
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;payload.items[0].exception.message]' doc:name="errorDesc" doc:id="2d0891d5-de51-4a05-87d7-9c854f223ce9" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="189ab1fa-95f7-4a0c-8eb6-a241f0400b6e" type="APP:ACCOUNT_ORDER_LINES_CREATION_ERROR" description="error while creation an order line" />
 			</otherwise>
 		</choice>

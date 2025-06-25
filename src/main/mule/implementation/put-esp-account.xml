@@ -95,7 +95,7 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 	Group_2__c: vars.entryData.M2Type as String default "",
 	Type__c: vars.entryData.RecType as String default "",
 	Membership_Number__c: vars.entryData.MembNo default "",
-	Date_Entered_ESP__c: vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
+	Date_Joined__c : vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
 	Web_Registered__c: bool(vars.entryData.WebReg),
 	ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date {	format: "yyyy-MM-dd"} default null,
 	ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
@@ -148,7 +148,7 @@ output application/java
 		</salesforce:update>
 		<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b">
 			<when expression="#[!vars.ContactResp.successful]">
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (!vars.ContactResp.successful and (vars.ContactResp.items[0].exception.detailMessage contains("Customer__c")) )&#10;vars.contactResp.items[0].exception.detailMessage &#10;else   vars.ContactResp.items[0].exception.detailMessage   default "error while updating account"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (!vars.ContactResp.successful and (vars.ContactResp.items[0].exception.message contains("Customer__c")) )&#10;vars.contactResp.items[0].exception.message &#10;else   vars.ContactResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="37db7937-7ae4-4534-b89f-2e81819b357a" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</when>
 		</choice>
@@ -177,7 +177,7 @@ vars.accountReq map (record) -> {
 		</salesforce:update>
 		<choice doc:name="Choice1" doc:id="1cb24009-a769-4dce-9681-6f9e3366c3ba">
 			<when expression="#[!vars.accountResp.successful]">
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if  (! vars.accountResp.successful and (payload.items[0].exception.detailMessage contains("Club__c")) )&#10;("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else vars.accountResp.items[0].exception.detailMessage   default "error while updating account"]' doc:name="errorDesc" doc:id="8f1a710e-91a7-4ff1-88a1-9ba6b21c6b48" variableName="errorDesc" />
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if  (! vars.accountResp.successful and (payload.items[0].exception.message contains("Club__c")) )&#10;("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else vars.accountResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="8f1a710e-91a7-4ff1-88a1-9ba6b21c6b48" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="8efee8d9-e2c2-4eb4-977d-bf5f80b19556" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</when>
 		</choice>
@@ -186,7 +186,7 @@ vars.accountReq map (record) -> {
 				</salesforce:create>
 		<choice doc:name="Choice2" doc:id="d607cb56-05d4-41df-a593-c615fd5c69b5" >
 			<when expression="#[!vars.schemesResp.successful]" >
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;vars.schemesResp.items[0].exception.detailMessage      default "error while updating account"]' doc:name="errorDesc" doc:id="50de5012-b4ee-467a-a8a1-bd36f5370151" variableName="errorDesc" />
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;vars.schemesResp.items[0].exception.message      default "error while updating account"]' doc:name="errorDesc" doc:id="50de5012-b4ee-467a-a8a1-bd36f5370151" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="c87176c5-081b-40db-b4d4-d14e4563b3f3" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</when>
 		</choice>

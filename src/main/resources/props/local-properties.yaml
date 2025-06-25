@@ -9,13 +9,20 @@ httpListener:
 
 tlsTrustStore:
   path: "tls/truststore.jks"
-
+tlsTrustStoreEsp:
+  path: "tls/truststore-for-esp-call.jks"
 tlsContext:
   path: "tls/bglkeystore.jks"
 
 sfb2c:
   host: "burhill.lightning.force.com"
   port: "443"
+  protocol: "HTTPS"
+  timeout: "10000"
+  reconnectionAttempt: "2"
+  reconnectionFrequency: "2000"
+esp:
+  host: "esp.bglcompany.co.uk" #"10.199.126.1" 
   protocol: "HTTPS"
   timeout: "10000"
   reconnectionAttempt: "2"
