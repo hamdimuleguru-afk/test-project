@@ -207,7 +207,7 @@ p('error.any.code')]]></ee:set-variable>
 	<!-- This service is mandatory to create the REQUEST_APP_ERROR:BAD_TREATMENT Error and make the app buildable if no used -->
 	<!-- This service is mandatory to create the SAPI:BAD_REQUEST Error and make the app buildable if no used -->
 	<sub-flow name="error-handling:\response" doc:id="1e002152-b744-41db-9c13-6229f620232a" >
-		<logger level="ERROR" doc:name="Failed Logger" doc:id="9a7ef64b-4def-46a3-8d44-2db3d7b7d050" message="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  status: vars.httpStatus,&#10;  responseId: correlationId,&#10;  transactionDate: now(),&#10;  data: {&#10;  		errorCode: vars.errCode,&#10;		errorType: error.errorType.identifier as String,&#10;		errorDescription: vars.errorDesc default error.errorMessage.payload.error.message&#10;  }&#10;}]" />
+		<logger level="ERROR" doc:name="Failed Logger" doc:id="9a7ef64b-4def-46a3-8d44-2db3d7b7d050" message="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  status: vars.httpStatus,&#10;  responseId: correlationId,&#10;  transactionDate: now(),&#10;  data: {&#10;  		errorCode: vars.errCode,&#10;		errorType: error.errorType.identifier as String,&#10;		errorDescription: vars.errorDesc default  error.exception.message default  error.exception.localizedMessage&#10;  }&#10;}]" />
 		<ee:transform doc:name="Set Error Response" doc:id="bd435ec5-b1e3-4d35-897c-5eb4853375e5" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0

@@ -23,7 +23,7 @@ sfb2c:
   reconnectionFrequency: "2000"
 esp:
   host: "10.199.126.1" #"esp.bglcompany.co.uk" 
-  protocol: "HTTPS"
-  timeout: "10000"
+  protocol: "HTTP"
+  timeout: "50000"
   reconnectionAttempt: "2"
   reconnectionFrequency: "2000"

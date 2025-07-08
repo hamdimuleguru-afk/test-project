@@ -25,8 +25,8 @@ output application/java
   "Purchase_ID__c": payload.purchase.id  ,
   "Reference__c": payload.purchase.reference  ,
   "Status__c": payload.purchase.status  ,
-  "Total_Paid__c": payload.purchase.totalPaid  ,
-  "Total__c": payload.purchase.total  ,
+  "Total_Paid__c": (payload.purchase.totalPaid /100) default 0  ,
+  "Total__c": (payload.purchase.total /100) default 0  ,
   "Trackman_Relationship__c": vars.accountId
 }]]]></ee:set-variable>
 			</ee:variables>
@@ -45,7 +45,7 @@ output application/java
 output application/java
 ---
 [{
-  "Base_Price__c": payload.basePrice,
+  "Base_Price__c": (payload.basePrice/100) default 0 ,
   "Bay_ID__c": payload.booking.bay.id,
   "Bay_Option_ID__c": payload.booking.bayOption.id,
   "Bay_Option_Name__c": payload.booking.bayOption.name,
@@ -57,10 +57,10 @@ output application/java
   "Booking_Type__c": payload.booking.'type',
   "Created_at__c": (payload.booking.created_at as DateTime ) default null,//as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
   "Descriptor__c": payload.descriptor,
-  "Discounted_Price__c": payload.discountedPrice,
+  "Discounted_Price__c": (payload.discountedPrice /100) default 0,
   "Duration__c": payload.booking.bayOption.duration,
   //"Number_of_Players__c": sizeOf(payload.booking.playerOptions),
-  "Price__c": payload.price,
+  "Price__c": (payload.price / 100) default 0,
   "Purchase__c": vars.purchaseResponseId,
   "Subtitle__c": payload.booking.bayOption.subtitle,
 
@@ -83,8 +83,6 @@ output application/java
 payload.booking.playerOptions map (item,index) ->{
   "Booking_Line_Item__c": vars.purchaseLineResponse.items[0].id,
   "Id__c": item.id,
-	
-
   "Name__c": item.name,
   "Quantity__c": item.quantity,
   "Subtitle__c": item.subtitle
@@ -106,6 +104,16 @@ payload.booking.playerOptions map (item,index) ->{
 				<logger level="INFO" doc:name="purchase dont have purchase line items" doc:id="437f5892-a852-4d07-ae61-b22a02d552d0" message="purchase dont have purchase line items"/>
 			</otherwise>
 		</choice>
+		<ee:transform doc:name="Transform Message" doc:id="462b6319-d33b-4040-ac8e-4a05370ec707" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	message: " created successfully"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
 	
 </sub-flow>
 	

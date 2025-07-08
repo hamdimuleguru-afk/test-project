@@ -27,38 +27,45 @@ output application/json
 payload]]></ee:set-variable>
 				<ee:set-variable variableName="operation"><![CDATA[%dw 2.0
 output application/json
+var changetype = payload.data.payload.ChangeEventHeader.changeType
 ---
-payload.data.payload.ChangeEventHeader.changeType]]></ee:set-variable>
-						<ee:set-variable variableName="accountId" ><![CDATA[payload.data.payload.ChangeEventHeader.recordIds[0]]]></ee:set-variable>
+
+if (changetype == 'CREATE' )  "create"
+else if (changetype == 'DELETE' )  "delete"
+else "amend"
+]]></ee:set-variable>
+						<ee:set-variable variableName="accountId" ><![CDATA[payload.data.payload.ChangeEventHeader.recordIds[0]
+]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-				<flow-ref doc:name="get-esp-accountFlow" doc:id="d4fa15c1-8119-4f72-8b65-b7ce2a68816d" name="get-esp-accountFlow" />
-				<ee:transform doc:name="Transform Message" doc:id="309f02be-5683-4761-8fd1-e98cb2ce7e9a" >
+				<flow-ref doc:name="get-esp-accountFlow" doc:id="d4fa15c1-8119-4f72-8b65-b7ce2a68816d" name="get-esp-accountFlow" target="recordData"/>
+				<ee:transform doc:name="set port number" doc:id="309f02be-5683-4761-8fd1-e98cb2ce7e9a" >
 					<ee:message >
-						<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
----
-{
-    "type": "notification",
-    "operation": vars.operation,
-    "id": vars.accountId
-}]]></ee:set-payload>
 					</ee:message>
 					<ee:variables >
 						<ee:set-variable variableName="port" ><![CDATA[%dw 2.0
 output application/json
 ---
-p('portsMapp.' ++ payload.clubId)]]></ee:set-variable>
+p('portsMapp.' ++ vars.recordData.clubId)]]></ee:set-variable>
 					</ee:variables>
 				</ee:transform>
-				<logger level="INFO" doc:name="before esp call logg" doc:id="2b4458d0-fbe9-477f-960f-2ff2e17d6ab0" message='#[{&#10;	status: "before send data to esp",&#10;	data: payload,&#10;	port: vars.port&#10;}]'/>
-				<http:request method="POST" doc:name="send notification to esp" doc:id="b05fec7d-a839-41fc-919e-5e7de39d9823" config-ref="HTTP_Request_configuration_esp" path="/mulesoft/notification">
-					<http:headers ><![CDATA[#[output application/java
+				<logger level="INFO" doc:name="before esp call logg" doc:id="2b4458d0-fbe9-477f-960f-2ff2e17d6ab0" message='#[output application/json&#10;---&#10;{&#10;	status: "before send data to esp",&#10;	data: vars.operation default "" ++ " - " ++ vars.accountId default "",&#10;	port: vars.port&#10;}]'/>
+				<http:request method="GET" doc:name="send notification to esp over http" doc:id="18f3780e-e8b8-46f1-810a-aa0492892730" config-ref="HTTP_Request_configuration_esp" path="/mulesoft/notification">
+					<http:body ><![CDATA[#[null]]]></http:body>
+					<http:query-params ><![CDATA[#[output application/java
 ---
 {
-	"Content-Type" : "application/json"
-}]]]></http:headers>
+	id : vars.accountId,
+	operation : vars.operation
+}]]]></http:query-params>
 				</http:request>
+				<!-- [STUDIO:"send notification to esp"]<http:request method="POST" doc:name="send notification to esp" doc:id="b05fec7d-a839-41fc-919e-5e7de39d9823" config-ref="HTTP_Request_configuration_esp" path="/mulesoft/notification">
+					<http:headers ><![CDATA[#[output application/java
+&#45;&#45;-
+{
+	"Content-Type" : "application/json"
+}&#93;&#93;&#93;></http:headers>
+				</http:request> [STUDIO] -->
 				<logger level="INFO" doc:name="notification sent to esp" doc:id="c607a5be-cf8d-489c-990f-17f57bb8ed93" message='#[{&#10;	status: "after send data to esp",&#10;	data: payload&#10;}]'/>
 			</when>
 		</choice>

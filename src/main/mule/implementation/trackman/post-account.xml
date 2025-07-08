@@ -30,6 +30,10 @@ output application/java
 
 
 ]]></ee:set-variable>
+				<ee:set-variable variableName="clubId" ><![CDATA[%dw 2.0
+output application/json
+---
+p('trackmanClubsMapp.' ++ vars.entryData.venue.id)]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
 		<flow-ref doc:name="post-contact" doc:id="e18ba1c0-973e-4d84-96ae-75840d4c4594" name="post-contact"/>
@@ -39,7 +43,7 @@ output application/java
 output application/java
 ---
 [{
-  //"CreatedDate": (vars.entryData.user.created_at as DateTime ) as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"},
+   Club__c: vars.clubId,
   "Current_Balance__c": vars.entryData.user.balances[0].amount ,
   "Date_Registered__c": (vars.entryData.user.created_at as Date ) default null,
   "Email__c": vars.entryData.user.email ,
