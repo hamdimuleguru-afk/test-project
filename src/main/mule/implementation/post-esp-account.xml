@@ -79,7 +79,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
     Subs_Balance__c: vars.entryData.SubsBalance,
 	Sales_Balance__c: vars.entryData.SalesBalance,
 	Levy_Balance__c: vars.entryData.LevyBalance,
-	
+	ESP_Synced__c : true,
 	Birthdate__c: vars.entryData.DateOfBirth as Date {	format: "yyyy-MM-dd"} default null,
 	Email__c: vars.entryData.Email,
 	First_Name__c: vars.entryData.FirstName,

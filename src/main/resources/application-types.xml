@@ -1348,4 +1348,5 @@ type: string]]></types:shape>
     </types:processor-declaration>
   </types:enrichment>
   <types:enrichment select="#309f02be-5683-4761-8fd1-e98cb2ce7e9a"/>
+  <types:enrichment select="#0bced27f-c739-4d52-859a-11e3110514b4"/>
 </types:mule>

@@ -11,6 +11,7 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
 			<salesforce:salesforce-query ><![CDATA[SELECT Birthdate__c,
        Club_Relationship_Salesforce_ID__c,
        Club__c,
+       ESP_Synced__c, 
        CreatedById,
        CreatedDate,
        Customer__c,
@@ -109,7 +110,7 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   FirstName: payload[0].First_Name__c default "",
   Alias: payload[0].Customer__r.Alias__c default "",
   Salutation: payload[0].Customer__r.Dear__c default "",
-  
+  syncToEsp: payload[0].ESP_Synced__c ,
   Addr1: payload[0].Customer__r.MailingStreet default "",
   Addr3: payload[0].Customer__r.MailingAddress_text_2__c default "",
   Addr2: payload[0].Customer__r.MailingAddress_text__c default "",
