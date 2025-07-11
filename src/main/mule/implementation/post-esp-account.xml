@@ -105,7 +105,9 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Locker_Number__c: vars.entryData.LockerNumber,
 	CoCode__c : vars.entryData.CoCode,
 	"Gender__c": vars.entryData.Gender,
-	Company_Name__c : vars.entryData.Company
+	Company_Name__c : vars.entryData.Company,
+	Current_Flexipoints__c: vars.entryData.newPointsBalance,	
+	
 }]]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
@@ -128,7 +130,6 @@ output application/json
 						<ee:set-variable variableName="clubRelationshipId" ><![CDATA[payload.items[0].id]]></ee:set-variable>
 					</ee:variables>
 		</ee:transform>
-				<flow-ref doc:name="post-schemes" doc:id="d2453fb9-15c5-47b5-83f5-634189de771a" name="post-schemes" target="postSchemes"/>
 			</when>
 			<otherwise>
 				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (payload.items[0].exception.message contains("Customer__c")) vars.contactResp.items[0].exception.message &#10;else if  (payload.items[0].exception.message contains("Club__c")) ("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else payload.items[0].exception.message]' doc:name="errorDesc" doc:id="e42a1bf7-45b6-4159-af40-0ac59ec111f8" variableName="errorDesc"/>

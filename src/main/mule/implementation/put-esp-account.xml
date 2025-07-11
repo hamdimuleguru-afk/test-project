@@ -131,16 +131,17 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 	Locker_Number__c: vars.entryData.LockerNumber default "",
 	CoCode__c : vars.entryData.CoCode default "",
 	"Gender__c": vars.entryData.Gender,
-	Company_Name__c : vars.entryData.Company default ""
+	Company_Name__c : vars.entryData.Company default "",
+	Current_Flexipoints__c: vars.entryData.newPointsBalance
+
+
+
+
+
+
+	
 }]
 ]]></ee:set-variable>
-				<ee:set-variable variableName="schemes" ><![CDATA[%dw 2.0
-output application/java
----
-[{ 
-	Current_Flexipoints__c: vars.entryData.newPointsBalance,	
-	Club_Relationship__c: vars.accountId
-}]]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
 		<salesforce:update doc:name="Update Contact" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Contact" target="ContactResp">
@@ -179,15 +180,6 @@ vars.accountReq map (record) -> {
 			<when expression="#[!vars.accountResp.successful]">
 				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if  (! vars.accountResp.successful and (payload.items[0].exception.message contains("Club__c")) )&#10;("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else vars.accountResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="8f1a710e-91a7-4ff1-88a1-9ba6b21c6b48" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="8efee8d9-e2c2-4eb4-977d-bf5f80b19556" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
-			</when>
-		</choice>
-		<salesforce:create type="schemes__c" doc:name="Create schemes" doc:id="b2175ef1-9020-4136-bbca-69a9383131bb" config-ref="Salesforce_Config" target="schemesResp">
-					<salesforce:records><![CDATA[#[vars.schemes]]]></salesforce:records>
-				</salesforce:create>
-		<choice doc:name="Choice2" doc:id="d607cb56-05d4-41df-a593-c615fd5c69b5" >
-			<when expression="#[!vars.schemesResp.successful]" >
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;vars.schemesResp.items[0].exception.message      default "error while updating account"]' doc:name="errorDesc" doc:id="50de5012-b4ee-467a-a8a1-bd36f5370151" variableName="errorDesc" />
-				<raise-error doc:name="Raise error" doc:id="c87176c5-081b-40db-b4d4-d14e4563b3f3" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</when>
 		</choice>
 		<ee:transform doc:name="set response" doc:id="1ea75f9b-b3be-4f52-bbe7-a0320ff69ed9">
