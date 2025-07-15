@@ -134,8 +134,8 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   WebReg: convertBool(payload[0].Web_Registered__c) default "",
   
   OptInDate: payload[0].ESP_Comms_Opt_in_Expiry_Date__c default "", //check query
-  AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) default "",
-  CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
+  //AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) default "",
+  //CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
   NewsOptIn: convertBool(payload[0].ESP_Comms_Opt_In_News__c) default "",
   MarketingOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Marketing__c)  default "",
   
