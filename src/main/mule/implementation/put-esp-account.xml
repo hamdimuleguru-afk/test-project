@@ -130,7 +130,7 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 	Resigned_Reason__c: vars.entryData.ResignedReason default "",
 	Locker_Number__c: vars.entryData.LockerNumber default "",
 	CoCode__c : vars.entryData.CoCode default "",
-	"Gender__c": vars.entryData.Gender,
+	
 	Company_Name__c : vars.entryData.Company default "",
 	Current_Flexipoints__c: vars.entryData.newPointsBalance
 
