@@ -16,6 +16,7 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        CreatedDate,
        Customer__c,
        Date_Entered_ESP__c,
+       Date_Joined__c,
        Email__c,
        ESP_Address_Code__c,
        ESP_Comms_Opt_In_Alerts__c,
@@ -122,7 +123,7 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   RecType: payload[0].Type__c default "",
   MembNo: payload[0].Membership_Number__c default "",
   
-  Phone1: payload[0].Customer__r.HomePhone default "",
+  Phone1: payload[0].Home_Phone__c default "",
   Phone2: payload[0].Work_Phone__c default "", //check query
   
   Phone3: payload[0].Other_Phone__c default "",
@@ -134,8 +135,8 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   WebReg: convertBool(payload[0].Web_Registered__c) default "",
   
   OptInDate: payload[0].ESP_Comms_Opt_in_Expiry_Date__c default "", //check query
-  //AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) default "",
-  //CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
+  AlertOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Alerts__c) default "",
+  CorrespondenceOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Correspondance__c),
   NewsOptIn: convertBool(payload[0].ESP_Comms_Opt_In_News__c) default "",
   MarketingOptIn: convertBool(payload[0].ESP_Comms_Opt_In_Marketing__c)  default "",
   
@@ -145,7 +146,7 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   M1TDesc: payload[0].Member_Type_1__c default "",
   MType: payload[0].MemberTypeCatNum__c as Number default "",
   MTDesc: payload[0].Member_Type__c default "",
-  DateJoined: payload[0].Date_Entered_ESP__c as  Date {format: "yyyy-MM-dd"} default "", 
+  DateJoined: payload[0].Date_Joined__c as  Date {format: "yyyy-MM-dd"} default "", 
   RenewalDate: payload[0].Renewal_Date__c as  Date {format: "yyyy-MM-dd"} default "",
   DateResigned: payload[0].Date_Resigned__c as  Date {format: "yyyy-MM-dd"} default "",
   ResignedReason: payload[0].Resigned_Reason__c default "",

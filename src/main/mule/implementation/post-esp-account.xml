@@ -104,7 +104,7 @@ fun bool(x) = if ( x as String =="y" ) true else false
 	Resigned_Reason__c: vars.entryData.ResignedReason,
 	Locker_Number__c: vars.entryData.LockerNumber,
 	CoCode__c : vars.entryData.CoCode,
-	"Gender__c": vars.entryData.Gender,
+	
 	Company_Name__c : vars.entryData.Company,
 	Current_Flexipoints__c: vars.entryData.newPointsBalance,	
 	
