@@ -21,13 +21,13 @@ clubs:
   SP: "a0P7R00000gNb0XUAS"
   
 trackmanClubsMapp:
-  "238": "a0P7R00000gNb0XUAS"
-  "211": "a0P7R00000gNb04UAC"
-  "280": "a0P7R00000gNb0IUAS"
-  "282": "a0P7R00000gNb05UAC"
-  "284": "a0P7R00000gNb0NUAS"
-  "281": "a0P7R00000gNb0DUAS"
-  "283": "a0P7R00000gNb0SUAS"
+  "238": "a0P7R00000gNb0XUAS" #shropshire
+  "211": "a0P7R00000gNb04UAC"  #thornburry
+  "280": "a0P7R00000gNb0IUAS" #hoebridge
+  "282": "a0P7R00000gNb05UAC" #wycombe
+  "284": "a0P7R00000gNb0NUAS" #ramsdale
+  "281": "a0P7R00000gNb0DUAS" #birchwood
+  "283": "a0P7R00000gNb0SUAS" #redburn
   
   
 clubsMapp:
