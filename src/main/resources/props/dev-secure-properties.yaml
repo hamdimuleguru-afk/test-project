@@ -1,0 +1,19 @@
+sfb2c:
+  key: "![HeBRaCJj0Kj2+qa5zx0EHA01t7OQzkpYshUaiu2oFzG23AQNiE8RIDOULMQtgew9So9ZS3Pbw+/ZlsrGFSOWsnDJO0JImEb08+y58elrX3BnSbtCvVA9bg==]"
+  secret: "![YbTgm4fDOHBSjqSaWg31N/c+nPpeC60LBbMxI9gTb7ZxVGC9W6vHHLnbTW8phNlTRbOyJn+Og2cybsUFW/dKtX0vAwrKInbk]"
+  username: "![Qeh39iJs6JX3He4ZCMSejnbn8Uujs6F6tggNbu6oc2/E+vlyRxZ84k8jrljbr/xi]"
+  token: "![zm84/PVona8yjuGFXuWynXvcJj82tMwqrCjc+cf3eiY=]"
+  password: "![Zi42Te6zfz33T9wE5tT3mw==]"
+  
+tlsTrustStore:
+  password: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+tlsTrustStoreEsp:
+  password: "![oD5kNOR5vlOHnikv2zQcfQ==]"
+tlsContext:
+  alias: "![lnMwSIx2/T36XekUPxHNag==]"
+  keyPassword: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+  password: "![gGhCvBo6ItR16Xcmf1TmXg==]"
+  
+  
+esp:
+ key: "![vtEZLgiqtlchG201nr0S+6tBkLjsKYPpLOoN5aHJibNn8+JWtGkDZHom2k2ARJ2hlprcMC+E+tFDVdnozMxsRsy4i+zqIsLzGF79V8Pp6nvMZl5AuDXr7g==]"

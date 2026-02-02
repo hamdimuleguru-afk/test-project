@@ -8,7 +8,7 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 http://www.mulesoft.org/schema/mule/scripting http://www.mulesoft.org/schema/mule/scripting/current/mule-scripting.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
 	<sub-flow name="post-esp-accountSub_Flow" doc:id="8d9247e8-2868-42fb-848e-572209ca3759" >
-		<ee:transform doc:name="prepare contact payload" doc:id="e8d12f73-79e2-42e7-b61c-42b3291e9cb7" >
+		<ee:transform doc:name="prepare account and contact payload" doc:id="e8d12f73-79e2-42e7-b61c-42b3291e9cb7" >
 			<ee:message >
 			</ee:message>
 			<ee:variables >
@@ -40,11 +40,41 @@ output application/java
 output application/json
 ---
 p('clubs.' ++ vars.entryData.AddrCode[0 to 1])]]></ee:set-variable>
+				<ee:set-variable variableName="account" ><![CDATA[%dw 2.0
+output application/java
+---
+[{
+	"PersonEmail": vars.entryData.Email,
+	"FirstName": vars.entryData.FirstName,
+	"LastName": vars.entryData.Surname,
+	"PersonHomePhone": vars.entryData.Phone1,
+	"PersonMobilePhone": vars.entryData.Mobile, //fix
+	"PersonOtherPhone": vars.entryData.Phone3,
+	"Phone": vars.entryData.Phone2, //fix
+	"Alias__pc": vars.entryData.Alias,
+	"PersonTitle":vars.entryData.Title,
+	"Salutation": vars.entryData.Salutation,
+     "RecordTypeId" : '0127R000001IDrhQAG',	
+	"PersonMailingCity": vars.entryData.City,
+	"PersonMailingCountry" : vars.entryData.Country,
+	"PersonMailingPostalCode": vars.entryData.PostCode ,
+	"PersonMailingStreet": vars.entryData.Addr1,
+	"PersonMailingState":  vars.entryData.County,
+	"MailingAddress_text__pc": vars.entryData.Addr2,
+	"MailingAddress_text_2__pc":  vars.entryData.Addr3,	
+	"PersonBirthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+	 Age_Text__pc :vars.entryData.Age as String default ""
+}]]]></ee:set-variable>
 			
 </ee:variables>
 		</ee:transform>
 		<try doc:name="Try" doc:id="b90f57fb-5075-40d3-bba6-36bcd00b0dd2" >
-			<flow-ref doc:name="post-contact" doc:id="03a7e296-fe8c-47aa-bb66-e2919cb1bf65" name="post-contact" />
+			<!-- [STUDIO:"post-contact"]<flow-ref doc:name="post-contact" doc:id="03a7e296-fe8c-47aa-bb66-e2919cb1bf65" name="post-contact" /> [STUDIO] -->
+			<salesforce:create doc:name="Create" doc:id="9140850f-5ba7-4dd1-a6f5-24464fba8d08" config-ref="Salesforce_Config" type="Account" target="personAccountResp">
+			<salesforce:records><![CDATA[#[vars.account]]]></salesforce:records>
+		</salesforce:create>
+			<set-variable value="#[output application/json&#10;---&#10;vars.personAccountResp.items[0].id default vars.personAccountResp.items[0].payload.errors[0].duplicateResult.matchResults[0].matchRecords[0].record.Id]" doc:name="personAccountId" doc:id="88e8ab36-181d-4a90-bf72-c66869d37308" variableName="personAccountId" />
+			<logger level="INFO" doc:name="Logger" doc:id="e62e85f8-b841-48c0-acc0-4903c0d1e04c" message='#["person account created : " ++ vars.personAccountId]'/>
 			<error-handler >
 				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="967eebfb-a114-41f7-8c5e-ec238c8f5848" >
 					<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;error.exception.localizedMessage default error.exception.message]' doc:name="errorDesc" doc:id="31c7ac9e-2b8d-431a-8c4a-0bf48b79a8ed" variableName="errorDesc" />
@@ -62,7 +92,8 @@ fun bool(x) = if ( x as String =="y" ) true else false
 ---
 [{
 	Club__c: vars.clubId,
-	Customer__c: vars.contactId,
+	//Customer__c: vars.contactId,
+	Customer_Person__c: vars.personAccountId ,
 	ESP_Address_Code__c: vars.entryData.AddrCode,
 	// Club_Relationship_Salesforce_ID__c: vars.entryData.Relationship,	
 

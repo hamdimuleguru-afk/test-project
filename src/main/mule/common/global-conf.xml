@@ -16,7 +16,7 @@ http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/
 		<tls:key-store type="jks" path="${tlsContext.path}" alias="${secure::tlsContext.alias}" keyPassword="${secure::tlsContext.keyPassword}" password="${secure::tlsContext.password}" />
 	</tls:context>
 	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="ed354bd6-83bc-4969-af4a-ff988adff509" readTimeout="40000" readTimeoutUnit="MILLISECONDS">
-		<salesforce:oauth-user-pass-connection consumerKey="${secure::sfb2c.key}" consumerSecret="${secure::sfb2c.secret}" username="${secure::sfb2c.username}" password="${secure::sfb2c.password}" securityToken="${secure::sfb2c.token}">
+		<salesforce:oauth-user-pass-connection consumerKey="${secure::sfb2c.key}" consumerSecret="${secure::sfb2c.secret}" username="${secure::sfb2c.username}" password="${secure::sfb2c.password}" securityToken="${secure::sfb2c.token}" tokenEndpoint="${sfb2c.tokenUrl}">
 			<reconnection >
 				<reconnect blocking="false" />
 			</reconnection>
@@ -36,5 +36,7 @@ http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/
 	<tls:context name="TLS_Context-truststore-esp" doc:name="TLS Context" doc:id="62f90c4e-fc93-4832-8db5-5b2aa8699a1a" >
 		<tls:trust-store path="${tlsTrustStoreEsp.path}" password="${secure::tlsTrustStoreEsp.password}" type="jks" insecure="true"/>
 
-	</tls:context>	
+	</tls:context>
+	<global-property doc:name="Global Property" doc:id="8bc54d4c-b0d4-4613-90d5-060c34d7d908" name="env" value="dev" />
+	<global-property doc:name="Global Property" doc:id="b645fef8-c385-4112-ba72-2d232bf23fc4" name="mule.key" value="Co!mne!++xa2024" />	
 </mule>	

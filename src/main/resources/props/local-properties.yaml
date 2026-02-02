@@ -21,6 +21,7 @@ sfb2c:
   timeout: "10000"
   reconnectionAttempt: "2"
   reconnectionFrequency: "2000"
+  tokenUrl: "https://test.salesforce.com/services/oauth2/token"
 esp:
   host: "esp.bglcompany.co.uk" #"10.199.126.1" 
   protocol: "HTTP"

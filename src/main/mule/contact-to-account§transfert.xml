@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:file="http://www.mulesoft.org/schema/mule/file"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<flow name="contact-to-account-flowFlow" doc:id="c90d491a-c19f-42f6-9f56-496ddca28d80" >
+		<file:listener doc:name="On New or Updated File" doc:id="452554ec-2206-48be-9524-5a89742d639f" directory="/Users/hamdiarem/Documents/testBGL/in" moveToDirectory="/Users/hamdiarem/Documents/testBGL/out">
+			<scheduling-strategy >
+				<fixed-frequency frequency="10" timeUnit="MINUTES"/>
+			</scheduling-strategy>
+		</file:listener>
+		<set-variable value="#[[]]" doc:name="Set Variable" doc:id="4b320b95-d601-4d74-ae63-6d57c728fa2b" variableName="response"/>
+		<logger level="INFO" doc:name="Logger" doc:id="3b176845-75ca-4391-9a95-1d03065a5cd2" />
+		<foreach doc:name="For Each" doc:id="f5b658b5-b104-4e19-a8af-4f9e0f598843">
+			<logger level="INFO" doc:name="Logger" doc:id="27f1fe7d-c625-45a0-9598-ffa34103af30" message="#[%dw 2.0&#10;output application/json&#10;---&#10;payload]"/>
+			<ee:transform doc:name="Transform Message" doc:id="ab9e6b8a-8059-477d-820c-96d76628ceae" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+var contacts = flatten(payload) // turns [[{..}], [{..}]] into [{..}, {..}]
+---
+contacts map (c) -> {
+    RecordTypeId: "0127R000001IDrhQAG",
+
+    PersonEmail: c.Email,
+    FirstName: c.FirstName,
+    LastName: c.LastName,
+
+    PersonHomePhone: c.HomePhone,
+    PersonMobilePhone: c.MobilePhone,
+    PersonOtherPhone: c.OtherPhone,
+    Phone: c.Phone,
+
+    Alias__pc: c.Alias__c,
+    PersonTitle: c.Title,
+    Salutation: c.Salutation,
+
+    PersonMailingStreet: c.MailingStreet,
+    PersonMailingCity: c.MailingCity,
+    PersonMailingState: c.MailingState,
+    PersonMailingPostalCode: c.MailingPostalCode,
+    PersonMailingCountry: c.MailingCountry,
+
+    MailingAddress_text__pc: c.MailingAddress_text__c,
+    MailingAddress_text_2__pc: c.MailingAddress_text_2__c,
+
+    PersonBirthdate:
+        if (isEmpty(c.Birthdate)) null
+        else c.Birthdate as Date { format: "yyyy-MM-dd" },
+
+    Age_Text__pc: (c.Age_Text__c as String) default ""
+}
+]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<salesforce:create doc:name="Create" doc:id="05503f23-6fa7-4703-9064-db4769a50a56" config-ref="Salesforce_Config" type="Account">
+				<salesforce:headers >
+					<salesforce:header key="allOrNone" value="false" />
+				</salesforce:headers>
+			</salesforce:create>
+			<set-variable value="#[output application/json&#10;---&#10;vars.response + &#10;{success:payload.successful,&#10; id : payload.items[0].payload.id,&#10; duplicateId :payload.items[0].payload.errors[0].duplicateResult.matchResults[0].matchRecords[0].record.Id,&#10; error: payload.items[0].exception.localizedMessage&#10;}]" doc:name="Set Variable" doc:id="7ca52e7e-e682-48c6-a1a2-5e529d47016b" variableName="response"/>
+			<logger level="INFO" doc:name="Logger" doc:id="a13f059c-2e7e-40df-9ce5-a28b87518459" />
+		</foreach>
+		<logger level="INFO" doc:name="Logger" doc:id="1317ffbe-e0b6-4242-85b3-7f9e4322e6f8" />
+		<file:write doc:name="Write" doc:id="291cce90-edc9-4cc1-8542-e930c63bff19" path="/Users/hamdiarem/Documents/testBGL/out/creationResult.txt">
+			<file:content ><![CDATA[#[vars.response]]]></file:content>
+		</file:write>
+	</flow>
+</mule>
