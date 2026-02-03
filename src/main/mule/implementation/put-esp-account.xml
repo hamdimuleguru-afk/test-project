@@ -10,32 +10,91 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	<sub-flow name="put-esp-account"
 		doc:id="22ace6a7-5fe8-4264-b086-68a9015be169">
-		<salesforce:query doc:name="get contact info"
+		<salesforce:query doc:name="get clubRelationship info"
 			doc:id="20d120bb-139b-499b-9abf-4bfa72f2943b"
-			config-ref="Salesforce_Config" target="contactInfo">
-			<salesforce:salesforce-query><![CDATA[SELECT 
-	    Id,
-	    Name,
-		customer__c,    
-        customer__r.Email,
-        customer__r.FirstName,
-        customer__r.LastName,
-        customer__r.HomePhone,
-        customer__r.MobilePhone,
-        customer__r.OtherPhone,
-        customer__r.Phone,
-        customer__r.Alias__c,
-        customer__r.Dear__c,
-        customer__r.MailingCity,
-        customer__r.MailingCountry,
-        customer__r.MailingPostalCode,
-        customer__r.MailingStreet,
-        customer__r.MailingState,
-        customer__r.Birthdate,
-        customer__r.GenderIdentity
-
+			config-ref="Salesforce_Config" target="clubRelationship">
+			<salesforce:salesforce-query><![CDATA[SELECT Customer_Person__c,
+       Birthdate__c,
+       Club_Relationship_Salesforce_ID__c,
+       Club__c,
+       ESP_Synced__c, 
+       CreatedById,
+       CreatedDate,
+       Date_Entered_ESP__c,
+       Date_Joined__c,
+       Email__c,
+       ESP_Address_Code__c,
+       ESP_Comms_Opt_In_Alerts__c,
+       ESP_Comms_Opt_In_Correspondance__c,
+       ESP_Comms_Opt_in_Expiry_Date__c,
+       ESP_Comms_Opt_In_Marketing__c,
+       ESP_Comms_Opt_In_News__c,
+       First_Name__c,
+       Gender__c,
+       Group_1__c,
+       Group_2__c,
+       Home_Phone__c,
+       Id,
+       LastReferencedDate,
+       LastViewedDate,
+       Last_Name__c,
+       Last_Visit__c,
+       Levy_Balance__c,
+       Membership_Number__c,
+       Mobile__c,
+       Name,
+       Other_Phone__c,
+       Private_Home_Phone__c,
+       Private_Mobile__c,
+       Private_Other_Phone__c,
+       Private_Work_Phone__c,
+       Sales_Balance__c,
+       Subs_Balance__c,
+       SystemModstamp,
+       Total_all_balances__c,
+       Type__c,
+       Web_Registered__c,
+       Work_Phone__c,
+       Member_Type_2_Cat_Num__c,
+       Member_Type_2__c,
+       Member_Type_1_Cat_Num__c,
+       Member_Type_1__c,
+       MemberTypeCatNum__c,
+       Member_Type__c,
+       Renewal_Date__c,
+       Date_Resigned__c,
+       Resigned_Reason__c,
+       Locker_Number__c,
+       CoCode__c,
+       Company_Name__c,
+       
+       ( SELECT Current_Flexipoints__c  from schemes__r ORDER  BY CreatedDate DESC LIMIT 1  )
 FROM Club_Relationship__c
 WHERE Id =':accountId']]></salesforce:salesforce-query>
+			<salesforce:parameters><![CDATA[#[output application/java
+---
+{
+	accountId : vars.accountId
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<salesforce:query doc:name="get account info" doc:id="1884aebb-837e-4790-b0fa-4454eaba492b" config-ref="Salesforce_Config" target="accountInfo">
+			<salesforce:salesforce-query><![CDATA[SELECT  Id, 
+		Primary_Club_Relationship__pc,
+		Alias__pc, 
+		PersonTitle, 
+		Salutation, 
+		PersonMailingCity, 
+		PersonMailingCountry, 
+		PersonMailingPostalCode,
+		PersonMailingStreet, 
+		PersonMailingState, 
+		PersonBirthdate, 
+		MailingAddress_text__pc,
+		MailingAddress_text_2__pc,
+		Age_Text__pc 
+ 
+FROM Account
+WHERE Primary_Club_Relationship__pc =':accountId']]></salesforce:salesforce-query>
 			<salesforce:parameters><![CDATA[#[output application/java
 ---
 {
@@ -54,7 +113,7 @@ fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == 
 }))) pluck ($$))
 ---
 [{
-	Id : vars.contactInfo[0].Customer__c default "",
+	//Id : vars.contactInfo[0].Customer__c default "",
 	"Email": vars.entryData.Email default "", 
 	"FirstName": vars.entryData.FirstName default "",
 	"LastName": vars.entryData.Surname default "",
@@ -89,7 +148,7 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 [{
     Id : vars.accountId ,
    // Club__c: p('clubs.' ++ vars.entryData.AddrCode[0 to 1]) ,
-	Customer__c: vars.contactInfo[0].Customer__c ,
+	Customer_Person__c: vars.clubRelationship[0].Customer_Person__c ,
 	ESP_Address_Code__c: vars.entryData.AddrCode default "",
     Group_1__c: vars.entryData.M1Type as String default "",
 	Group_2__c: vars.entryData.M2Type as String default "",
@@ -132,20 +191,50 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 	CoCode__c : vars.entryData.CoCode default "",
 	
 	Company_Name__c : vars.entryData.Company default "",
-	Current_Flexipoints__c: vars.entryData.newPointsBalance
-
-
-
-
-
+	Current_Flexipoints__c: vars.entryData.newPointsBalance default ""
 
 	
 }]
 ]]></ee:set-variable>
+				<ee:set-variable variableName="account" ><![CDATA[%dw 2.0
+output application/java
+fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == null or value == 'null' or value == ' ' ) ((key)): (key)
+	 
+    else
+      {
+}))) pluck ($$))
+---
+[{
+	Id : vars.accountInfo[0].Id default "",
+	"PersonEmail": vars.entryData.Email default "",
+	"FirstName": vars.entryData.FirstName default "",
+	"LastName": vars.entryData.Surname default "",
+	"PersonHomePhone": vars.entryData.Phone1 default "",
+	"PersonMobilePhone": vars.entryData.Mobile default "",
+	"PersonOtherPhone": vars.entryData.Phone3 default "",
+	"Phone": vars.entryData.Phone2 default "",
+	"Alias__pc": vars.entryData.Alias default "",
+	"PersonTitle":vars.entryData.Title default "",
+	"Salutation": vars.entryData.Salutation default "",
+     "RecordTypeId" : '0127R000001IDrhQAG',	
+	"PersonMailingCity": vars.entryData.City default "",
+	"PersonMailingCountry" : vars.entryData.Country,
+	"PersonMailingPostalCode": vars.entryData.PostCode ,
+	"PersonMailingStreet": vars.entryData.Addr1,
+	"PersonMailingState":  vars.entryData.County,
+	"MailingAddress_text__pc": vars.entryData.Addr2,
+	"MailingAddress_text_2__pc":  vars.entryData.Addr3,	
+	"PersonBirthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+	 Age_Text__pc :vars.entryData.Age as String default ""
+}] map (record) -> {
+	(record filterObject ((value, key) -> (value != '' and value != null and value != 'null' and value != ' '))),
+	fieldsToNull: (gatherNil(record)) // filter !(protectedFields contains $ as String) 
+}
+]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<salesforce:update doc:name="Update Contact" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Contact" target="ContactResp">
-			<salesforce:records><![CDATA[#[vars.contact]]]></salesforce:records>
+		<salesforce:update doc:name="Update Account" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Account" target="ContactResp">
+			<salesforce:records><![CDATA[#[vars.account]]]></salesforce:records>
 		</salesforce:update>
 		<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b">
 			<when expression="#[!vars.ContactResp.successful]">

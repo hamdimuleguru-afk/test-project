@@ -6,7 +6,7 @@
 	<artifactId>bgl-salesforce-api</artifactId>
 	<version>1.1.35</version>
 	<packaging>mule-application</packaging>
-	<name>bgl-salesforce-api</name>
+	<name>bgl-salesforce-api-github</name>
 	<!-- 	<parent> -->
 	<!-- 		<groupId>2ff2860b-661e-446c-b946-96ef3e8634b1</groupId> -->
 	<!-- 		<artifactId>parent-pom</artifactId> -->

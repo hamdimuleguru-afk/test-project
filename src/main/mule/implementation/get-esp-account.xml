@@ -7,14 +7,14 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
 http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd">
 	<sub-flow name="get-esp-accountFlow" doc:id="35257417-3e96-4796-b756-018c845fd016" >
-		<salesforce:query doc:name="get esp account by account id" doc:id="3393f19a-b129-42d6-8bc4-58333bb077bd" config-ref="Salesforce_Config">
-			<salesforce:salesforce-query ><![CDATA[SELECT Birthdate__c,
+		<!-- [STUDIO:"get fields from clubRelationship by account id"]<salesforce:query doc:name="get fields from clubRelationship by account id" doc:id="3393f19a-b129-42d6-8bc4-58333bb077bd" config-ref="Salesforce_Config" target="clubRelationshipfields">
+			<salesforce:salesforce-query ><![CDATA[SELECT Customer_Person__c,
+       Birthdate__c,
        Club_Relationship_Salesforce_ID__c,
        Club__c,
        ESP_Synced__c, 
        CreatedById,
        CreatedDate,
-       Customer__c,
        Date_Entered_ESP__c,
        Date_Joined__c,
        Email__c,
@@ -62,36 +62,80 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        Locker_Number__c,
        CoCode__c,
        Company_Name__c,
-       customer__r.Email,
-       customer__r.Id,
-       customer__r.FirstName,
-       customer__r.LastName,
-       customer__r.HomePhone,
-       customer__r.MobilePhone,
-       customer__r.OtherPhone,
-       customer__r.Phone,
-       customer__r.Alias__c,
-       customer__r.Title,
-       customer__r.Dear__c,
-       customer__r.MailingCity,
-       customer__r.MailingCountry,
-       customer__r.MailingPostalCode,
-       customer__r.MailingStreet,
-       customer__r.MailingState,
-       customer__r.Birthdate,
-       customer__r.MailingAddress_text__c,
-       customer__r.MailingAddress_text_2__c,
-       customer__r.Age_Text__c,
        
        ( SELECT Current_Flexipoints__c  from schemes__r ORDER  BY CreatedDate DESC LIMIT 1  )
 FROM Club_Relationship__c
-WHERE Id =':accountId']]></salesforce:salesforce-query>
+WHERE id =':accountId'&#93;&#93;></salesforce:salesforce-query>
 			<salesforce:parameters ><![CDATA[#[output application/java
----
+&#45;&#45;-
 {
 	accountId : vars.accountId
-}]]]></salesforce:parameters>
+}&#93;&#93;&#93;></salesforce:parameters>
+		</salesforce:query> [STUDIO] -->
+		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="9d804bc9-2e87-41a3-8081-9814c8c62ec4" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+&#45;&#45;-
+vars.clubRelationshipfields&#93;&#93;></ee:set-payload>
+			</ee:message>
+		</ee:transform> [STUDIO] -->
+		<!-- [STUDIO:"get fields from account by account id"]<salesforce:query doc:name="get fields from account by account id" doc:id="ed69e1f0-d056-4f8d-b44d-87ebeb6a398f" config-ref="Salesforce_Config" target="accountfields">
+			<salesforce:salesforce-query><![CDATA[SELECT  Id, 
+		Primary_Club_Relationship__pc,
+		Alias__pc, 
+		PersonTitle, 
+		Salutation, 
+		PersonMailingCity, 
+		PersonMailingCountry, 
+		PersonMailingPostalCode,
+		PersonMailingStreet, 
+		PersonMailingState, 
+		PersonBirthdate, 
+		MailingAddress_text__pc,
+		MailingAddress_text_2__pc,
+		Age_Text__pc 
+ 
+FROM Account
+WHERE Primary_Club_Relationship__pc =':accountId'&#93;&#93;></salesforce:salesforce-query>
+			<salesforce:parameters><![CDATA[#[output application/java
+&#45;&#45;-
+{
+	accountId : vars.accountId
+}&#93;&#93;&#93;></salesforce:parameters>
+		</salesforce:query> [STUDIO] -->
+		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="df02678c-d2c2-452f-a9d6-57cb79222a71" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+&#45;&#45;-
+vars.accountfields&#93;&#93;></ee:set-payload>
+			</ee:message>
+		</ee:transform> [STUDIO] -->
+		<salesforce:query doc:name="Query" doc:id="b8f6abad-aa7f-46aa-bb3a-47b86f64d586" config-ref="Salesforce_Config">
+			<salesforce:salesforce-query ><![CDATA[SELECT FIELDS(ALL) FROM Trackman_Relationship__c LIMIT 200]]></salesforce:salesforce-query>
 		</salesforce:query>
+		<ee:transform doc:name="Transform Message" doc:id="ec19bc54-a418-4edc-bef7-21b0a02583e2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<ee:transform doc:name="join SQL Querries" doc:id="d5db12c8-84ee-4098-b6b3-f8df44615e5f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+var club = vars.clubRelationshipfields[0] default {}
+var acc  = vars.accountfields[0] default {}
+---
+[
+  club ++ acc
+]
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
 		<choice doc:name="Choice" doc:id="b0932c8e-7734-4773-a673-8bd5b50bdca3" >
 			<when expression="#[sizeOf(payload)&gt; 0]">
 				<ee:transform doc:name="Transform Message" doc:id="eb30a243-d8e3-467c-880a-77ab0d210667">
@@ -103,22 +147,22 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
 {
   AddrCode: payload[0].ESP_Address_Code__c default "",
   clubId: p('clubsMapp.' ++ payload[0].Club__c),
-  customer_id: payload[0].Customer__c default "",
+  customer_id: payload[0].Customer_Person__c default "",
   UUID: vars.accountId default "",
   //Relationship: payload[0].Type__c default "",
-  Title: payload[0].Customer__r.Title default "",
+  Title: payload[0].PersonTitle default "",
   Surname: payload[0].Last_Name__c default "",
   FirstName: payload[0].First_Name__c default "",
-  Alias: payload[0].Customer__r.Alias__c default "",
-  Salutation: payload[0].Customer__r.Dear__c default "",
+  Alias: payload[0].Alias__pc default "",
+  Salutation: payload[0].Dear__c default "",
   syncToEsp: payload[0].ESP_Synced__c ,
-  Addr1: payload[0].Customer__r.MailingStreet default "",
-  Addr3: payload[0].Customer__r.MailingAddress_text_2__c default "",
-  Addr2: payload[0].Customer__r.MailingAddress_text__c default "",
-  City: payload[0].Customer__r.MailingCity default "",
-  County: payload[0].Customer__r.MailingState default "",
-  PostCode: payload[0].Customer__r.MailingPostalCode default "",
-  Country: payload[0].Customer__r.MailingCountry default "",
+  Addr1: payload[0].PersonMailingStreet default "",
+  Addr3: payload[0].MailingAddress_text_2__pc default "",
+  Addr2: payload[0].MailingAddress_text__pc default "",
+  City: payload[0].PersonMailingState default "",
+  County: payload[0].PersonMailingCountry default "",
+  PostCode: payload[0].PersonMailingAddress.postalCode default "",
+  Country: payload[0].PersonMailingAddress.country default "",
   Email: payload[0].Email__c default "",
   RecType: payload[0].Type__c default "",
   MembNo: payload[0].Membership_Number__c default "",
@@ -131,7 +175,7 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   
   Gender: payload[0].Gender__c default "",  
   DateOfBirth: payload[0].Birthdate__c default "",
-  Age: payload[0].Customer__r.Age_Text__c as Number default "",
+  Age: payload[0].Age_Text__pc as Number default "",
   WebReg: convertBool(payload[0].Web_Registered__c) default "",
   
   OptInDate: payload[0].ESP_Comms_Opt_in_Expiry_Date__c default "", //check query

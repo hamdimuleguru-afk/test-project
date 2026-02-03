@@ -9,8 +9,8 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
 	<sub-flow name="post-contact" doc:id="7df8a833-883c-4761-8394-87a186f521ef" >
 		
-		<salesforce:create type="Contact" doc:name="Create contact" doc:id="399d590c-e72e-4c90-8be8-73e0350ae244" config-ref="Salesforce_Config" target="contactResp">
-			<salesforce:records ><![CDATA[#[vars.contact]]]></salesforce:records>
+		<salesforce:create type="account" doc:name="Create account" doc:id="399d590c-e72e-4c90-8be8-73e0350ae244" config-ref="Salesforce_Config" target="contactResp">
+			<salesforce:records ><![CDATA[#[vars.account]]]></salesforce:records>
 		</salesforce:create>
 		<choice doc:name="do we have the same contact info in sf" doc:id="984bc154-19a3-416e-a8d0-022abef76c58" >
 			<when expression="#[vars.contactResp.successful]">
