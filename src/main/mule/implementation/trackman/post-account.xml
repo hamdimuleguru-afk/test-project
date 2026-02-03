@@ -38,10 +38,10 @@ p('trackmanClubsMapp.' ++ vars.entryData.venue.id)]]></ee:set-variable>
 output application/java
 ---
 [{
-	"PersonEmail": vars.entryData.user.Email,
-	"FirstName": vars.entryData.user.FirstName,
-	"LastName": vars.entryData.user.Surname,
-	"PersonHomePhone": vars.entryData.user.Phone1,
+	"PersonEmail": vars.entryData.user.email,
+	"FirstName": vars.entryData.user.firstName,
+	"LastName": vars.entryData.user.lastName,
+	"PersonHomePhone": vars.entryData.user.telephone,
 }]]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
@@ -76,7 +76,7 @@ FROM account  WHERE PersonEmail =':email']]></salesforce:salesforce-query>
 	email : vars.entryData.user.email
 }]]]></salesforce:parameters>
 		</salesforce:query>
-		<ee:transform doc:name="get th most filled contact with non null mobile" doc:id="47be5888-9eab-42b2-b525-f0c67bc53223" >
+		<ee:transform doc:name="get th most filled account with non null mobile" doc:id="47be5888-9eab-42b2-b525-f0c67bc53223" >
 			<ee:message >
 			</ee:message>
 			<ee:variables >
@@ -107,10 +107,13 @@ pickContactId(vars.checkContact)]]></ee:set-variable>
 		</ee:transform>
 		<choice doc:name="Choice" doc:id="8874b412-27a4-4c21-9dba-0635b34c6899" >
 			<when expression="#[isEmpty(vars.checkContactResult)]">
-				<flow-ref doc:name="post-contact" doc:id="e18ba1c0-973e-4d84-96ae-75840d4c4594" name="post-contact" />
+				<salesforce:create type="Account" doc:name="Create" doc:id="5068f909-8350-42e9-b08a-819d154a8b89" config-ref="Salesforce_Config" target="personAccountResp" >
+					<salesforce:records ><![CDATA[#[vars.account]]]></salesforce:records>
+				</salesforce:create>
+				<set-variable value="#[output application/json&#10;---&#10;vars.personAccountResp.items[0].id default vars.personAccountResp.items[0].payload.errors[0].duplicateResult.matchResults[0].matchRecords[0].record.Id]" doc:name="personAccountId" doc:id="7d711121-625d-4293-b4aa-d392743fbf2e" variableName="personAccountId" />
 			</when>
 			<otherwise >
-				<set-variable value='#[vars.checkContactResult]' doc:name="contactId" doc:id="cb804d69-b71d-456d-b2fc-3ec73d10cade" variableName="contactId"/>
+				<set-variable value='#[vars.checkContactResult]' doc:name="personAccountId" doc:id="cb804d69-b71d-456d-b2fc-3ec73d10cade" variableName="personAccountId"/>
 			</otherwise>
 		</choice>
 		<ee:transform doc:name="post trackman account" doc:id="e7e0fc78-c1ac-4530-a2a1-d5492e4e009d" >
@@ -124,7 +127,7 @@ output application/java
   "Date_Registered__c": (vars.entryData.user.created_at as Date ) default null,
   "Email__c": vars.entryData.user.email ,
   "First_Name__c": vars.entryData.user.firstName ,
-  "Contact__c" :vars.contactId, 
+  "Customer_Person__c" :vars.personAccountId, 
   "Last_Name__c": vars.entryData.user.lastName ,
   "Marketing_Opt_In__c": vars.entryData.user.venueData.marketingOptIn ,
   "Telephone__c": vars.entryData.user.telephone,

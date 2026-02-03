@@ -111,13 +111,17 @@ payload&#93;&#93;></ee:set-payload>
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
-var club = vars.clubRelationshipfields[0] default {}
-var acc  = vars.accountfields[0] default {}
+
+var club = vars.clubRelationshipfields[0]
+var acc  = vars.accountfields[0]
+
 ---
-[
-  club ++ acc
-]
-]]></ee:set-payload>
+if (isEmpty(club))
+    []
+else if (isEmpty(acc))
+    [club]
+else
+   [club ++ acc] ]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
 		<choice doc:name="Choice" doc:id="b0932c8e-7734-4773-a673-8bd5b50bdca3" >
@@ -138,15 +142,15 @@ fun convertBool (x) = if (x == "true" or x) "y" else "n"
   Surname: payload[0].Last_Name__c default "",
   FirstName: payload[0].First_Name__c default "",
   Alias: payload[0].Alias__pc default "",
-  Salutation: payload[0].Dear__c default "",
+  Salutation: payload[0].Salutation default "",
   syncToEsp: payload[0].ESP_Synced__c ,
   Addr1: payload[0].PersonMailingStreet default "",
   Addr3: payload[0].MailingAddress_text_2__pc default "",
   Addr2: payload[0].MailingAddress_text__pc default "",
   City: payload[0].PersonMailingState default "",
-  County: payload[0].PersonMailingCountry default "",
-  PostCode: payload[0].PersonMailingAddress.postalCode default "",
-  Country: payload[0].PersonMailingAddress.country default "",
+  County: payload[0].PersonMailingCounty default "",
+  PostCode: payload[0].PersonMailingAddressPostalCode default "",
+  Country: payload[0].PersonMailingCountry default "",
   Email: payload[0].Email__c default "",
   RecType: payload[0].Type__c default "",
   MembNo: payload[0].Membership_Number__c default "",
