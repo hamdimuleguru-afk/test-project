@@ -7,7 +7,7 @@ http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mu
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
 http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/mule/ee/tracking/current/mule-tracking-ee.xsd">
 	<sub-flow name="get-esp-accountFlow" doc:id="35257417-3e96-4796-b756-018c845fd016" >
-		<!-- [STUDIO:"get fields from clubRelationship by account id"]<salesforce:query doc:name="get fields from clubRelationship by account id" doc:id="3393f19a-b129-42d6-8bc4-58333bb077bd" config-ref="Salesforce_Config" target="clubRelationshipfields">
+		<salesforce:query doc:name="get fields from clubRelationship by account id" doc:id="3393f19a-b129-42d6-8bc4-58333bb077bd" config-ref="Salesforce_Config" target="clubRelationshipfields">
 			<salesforce:salesforce-query ><![CDATA[SELECT Customer_Person__c,
        Birthdate__c,
        Club_Relationship_Salesforce_ID__c,
@@ -65,22 +65,14 @@ http://www.mulesoft.org/schema/mule/ee/tracking http://www.mulesoft.org/schema/m
        
        ( SELECT Current_Flexipoints__c  from schemes__r ORDER  BY CreatedDate DESC LIMIT 1  )
 FROM Club_Relationship__c
-WHERE id =':accountId'&#93;&#93;></salesforce:salesforce-query>
+WHERE id =':accountId']]></salesforce:salesforce-query>
 			<salesforce:parameters ><![CDATA[#[output application/java
-&#45;&#45;-
+---
 {
 	accountId : vars.accountId
-}&#93;&#93;&#93;></salesforce:parameters>
-		</salesforce:query> [STUDIO] -->
-		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="9d804bc9-2e87-41a3-8081-9814c8c62ec4" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
-&#45;&#45;-
-vars.clubRelationshipfields&#93;&#93;></ee:set-payload>
-			</ee:message>
-		</ee:transform> [STUDIO] -->
-		<!-- [STUDIO:"get fields from account by account id"]<salesforce:query doc:name="get fields from account by account id" doc:id="ed69e1f0-d056-4f8d-b44d-87ebeb6a398f" config-ref="Salesforce_Config" target="accountfields">
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<salesforce:query doc:name="get fields from account by account id" doc:id="ed69e1f0-d056-4f8d-b44d-87ebeb6a398f" config-ref="Salesforce_Config" target="accountfields">
 			<salesforce:salesforce-query><![CDATA[SELECT  Id, 
 		Primary_Club_Relationship__pc,
 		Alias__pc, 
@@ -97,32 +89,24 @@ vars.clubRelationshipfields&#93;&#93;></ee:set-payload>
 		Age_Text__pc 
  
 FROM Account
-WHERE Primary_Club_Relationship__pc =':accountId'&#93;&#93;></salesforce:salesforce-query>
+WHERE Primary_Club_Relationship__pc =':accountId']]></salesforce:salesforce-query>
 			<salesforce:parameters><![CDATA[#[output application/java
-&#45;&#45;-
+---
 {
 	accountId : vars.accountId
-}&#93;&#93;&#93;></salesforce:parameters>
+}]]]></salesforce:parameters>
+		</salesforce:query>
+		<!-- [STUDIO:"Query"]<salesforce:query doc:name="Query" doc:id="b8f6abad-aa7f-46aa-bb3a-47b86f64d586" config-ref="Salesforce_Config">
+			<salesforce:salesforce-query ><![CDATA[SELECT FIELDS(ALL) FROM Trackman_Relationship__c LIMIT 200&#93;&#93;></salesforce:salesforce-query>
 		</salesforce:query> [STUDIO] -->
-		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="df02678c-d2c2-452f-a9d6-57cb79222a71" >
+		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="ec19bc54-a418-4edc-bef7-21b0a02583e2" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 &#45;&#45;-
-vars.accountfields&#93;&#93;></ee:set-payload>
+payload&#93;&#93;></ee:set-payload>
 			</ee:message>
 		</ee:transform> [STUDIO] -->
-		<salesforce:query doc:name="Query" doc:id="b8f6abad-aa7f-46aa-bb3a-47b86f64d586" config-ref="Salesforce_Config">
-			<salesforce:salesforce-query ><![CDATA[SELECT FIELDS(ALL) FROM Trackman_Relationship__c LIMIT 200]]></salesforce:salesforce-query>
-		</salesforce:query>
-		<ee:transform doc:name="Transform Message" doc:id="ec19bc54-a418-4edc-bef7-21b0a02583e2" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
----
-payload]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
 		<ee:transform doc:name="join SQL Querries" doc:id="d5db12c8-84ee-4098-b6b3-f8df44615e5f" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
