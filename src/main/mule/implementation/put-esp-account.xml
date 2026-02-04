@@ -101,7 +101,9 @@ WHERE Primary_Club_Relationship__pc =':accountId']]></salesforce:salesforce-quer
 	accountId : vars.accountId
 }]]]></salesforce:parameters>
 		</salesforce:query>
-		<ee:transform doc:name="prepare contact|account|schemes payload" doc:id="f97afb0d-3752-4fd0-be31-8b8a95c4086d">
+		<choice doc:name="Choice" doc:id="36187b40-3d1a-4a0b-bbec-1b1367e7ae7c" >
+			<when expression="#[sizeOf(vars.accountInfo)&gt; 0]">
+				<ee:transform doc:name="prepare contact|account|schemes payload" doc:id="f97afb0d-3752-4fd0-be31-8b8a95c4086d">
 			<ee:message />
 			<ee:variables>
 				<ee:set-variable variableName="contact"><![CDATA[%dw 2.0
@@ -140,7 +142,42 @@ fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == 
 	fieldsToNull: (gatherNil(record)) // filter !(protectedFields contains $ as String) 
 }
 ]]></ee:set-variable>
-				<ee:set-variable variableName="accountReq" ><![CDATA[%dw 2.0
+				<ee:set-variable variableName="account"><![CDATA[%dw 2.0
+output application/java
+fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == null or value == 'null' or value == ' ' ) ((key)): (key)
+	 
+    else
+      {
+}))) pluck ($$))
+---
+[{
+	Id : vars.accountInfo[0].Id default "",
+	"PersonEmail": vars.entryData.Email default "",
+	"FirstName": vars.entryData.FirstName default "",
+	"LastName": vars.entryData.Surname default "",
+	"PersonHomePhone": vars.entryData.Phone1 default "",
+	"PersonMobilePhone": vars.entryData.Mobile default "",
+	"PersonOtherPhone": vars.entryData.Phone3 default "",
+	"Phone": vars.entryData.Phone2 default "",
+	"Alias__pc": vars.entryData.Alias default "",
+	"PersonTitle":vars.entryData.Title default "",
+	"Salutation": vars.entryData.Salutation default "",
+     "RecordTypeId" : '0127R000001IDrhQAG',	
+	"PersonMailingCity": vars.entryData.City default "",
+	"PersonMailingCountry" : vars.entryData.Country,
+	"PersonMailingPostalCode": vars.entryData.PostCode ,
+	"PersonMailingStreet": vars.entryData.Addr1,
+	"PersonMailingState":  vars.entryData.County,
+	"MailingAddress_text__pc": vars.entryData.Addr2,
+	"MailingAddress_text_2__pc":  vars.entryData.Addr3,	
+	"PersonBirthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
+	 Age_Text__pc :vars.entryData.Age as String default ""
+}] map (record) -> {
+	(record filterObject ((value, key) -> (value != '' and value != null and value != 'null' and value != ' '))),
+	fieldsToNull: (gatherNil(record)) // filter !(protectedFields contains $ as String) 
+}
+]]></ee:set-variable>
+						<ee:set-variable variableName="accountReq" ><![CDATA[%dw 2.0
 output application/java
 fun bool(x) = if (x as String =="y") true else false
 fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))  ))
@@ -148,7 +185,7 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 [{
     Id : vars.accountId ,
    // Club__c: p('clubs.' ++ vars.entryData.AddrCode[0 to 1]) ,
-	Customer_Person__c: vars.clubRelationship[0].Customer_Person__c ,
+	Customer_Person__c: vars.ClubRelationship[0].Customer_Person__c ,
 	ESP_Address_Code__c: vars.entryData.AddrCode default "",
     Group_1__c: vars.entryData.M1Type as String default "",
 	Group_2__c: vars.entryData.M2Type as String default "",
@@ -196,57 +233,136 @@ fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))
 	
 }]
 ]]></ee:set-variable>
-				<ee:set-variable variableName="account" ><![CDATA[%dw 2.0
-output application/java
-fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == null or value == 'null' or value == ' ' ) ((key)): (key)
-	 
-    else
-      {
-}))) pluck ($$))
----
-[{
-	Id : vars.accountInfo[0].Id default "",
-	"PersonEmail": vars.entryData.Email default "",
-	"FirstName": vars.entryData.FirstName default "",
-	"LastName": vars.entryData.Surname default "",
-	"PersonHomePhone": vars.entryData.Phone1 default "",
-	"PersonMobilePhone": vars.entryData.Mobile default "",
-	"PersonOtherPhone": vars.entryData.Phone3 default "",
-	"Phone": vars.entryData.Phone2 default "",
-	"Alias__pc": vars.entryData.Alias default "",
-	"PersonTitle":vars.entryData.Title default "",
-	"Salutation": vars.entryData.Salutation default "",
-     "RecordTypeId" : '0127R000001IDrhQAG',	
-	"PersonMailingCity": vars.entryData.City default "",
-	"PersonMailingCountry" : vars.entryData.Country,
-	"PersonMailingPostalCode": vars.entryData.PostCode ,
-	"PersonMailingStreet": vars.entryData.Addr1,
-	"PersonMailingState":  vars.entryData.County,
-	"MailingAddress_text__pc": vars.entryData.Addr2,
-	"MailingAddress_text_2__pc":  vars.entryData.Addr3,	
-	"PersonBirthdate": vars.entryData.DateOfBirth as Date { format: "yyyy-MM-dd" } default null,
-	 Age_Text__pc :vars.entryData.Age as String default ""
-}] map (record) -> {
-	(record filterObject ((value, key) -> (value != '' and value != null and value != 'null' and value != ' '))),
-	fieldsToNull: (gatherNil(record)) // filter !(protectedFields contains $ as String) 
-}
-]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<salesforce:update doc:name="Update Account" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Account" target="ContactResp">
+				<salesforce:update doc:name="Update Account" doc:id="243dbfb4-6525-4e01-b29e-ee6ec7c7b7c1" config-ref="Salesforce_Config" type="Account" target="ContactResp">
 			<salesforce:records><![CDATA[#[vars.account]]]></salesforce:records>
 		</salesforce:update>
-		<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b">
+				<choice doc:name="Choice" doc:id="1a84abf1-4134-467d-adab-4d94b6e15f2b">
 			<when expression="#[!vars.ContactResp.successful]">
 				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if (!vars.ContactResp.successful and (vars.ContactResp.items[0].exception.message contains("Customer__c")) )&#10;vars.contactResp.items[0].exception.message &#10;else   vars.ContactResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="9374790b-856f-43ea-9d89-a67d4c8a024a" variableName="errorDesc" />
 				<raise-error doc:name="Raise error" doc:id="37db7937-7ae4-4534-b89f-2e81819b357a" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
 			</when>
 		</choice>
-		<ee:transform doc:name="filter account request" doc:id="0b0147ac-e3f3-4a5c-9020-f4158f6c9d15" >
-			<ee:message >
+				<ee:transform doc:name="filter account request" doc:id="e2a940b0-11b8-4ecb-9883-4881a063d476" >
+					<ee:message />
+					<ee:variables >
+						<ee:set-variable variableName="accountReq2" ><![CDATA[%dw 2.0
+output application/java
+var protectedFields = ["Club__c"]
+fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == null or value == 'null' or value == ' ' ) ((key)): (key)
+	 
+    else
+      {
+}))) pluck ($$))
+
+---
+vars.accountReq map (record) -> {
+	(record filterObject ((value, key) -> (value != '' and value != null and value != 'null' and value != ' '))),
+	fieldsToNull: (gatherNil(record)) filter !(protectedFields contains $ as String) 
+}]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<flow-ref doc:name="update-ClubRelationship" doc:id="ba3b2d9f-0bad-4464-b37a-846fdda882a1" name="update-ClubRelationship" />
+				<ee:transform doc:name="set response" doc:id="55285aec-20c0-489a-9dca-64a3fed000e0" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	message: "Account updated successfully.",
+	"accountId": vars.accountId
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<flow-ref doc:name="post-esp-accountSub_Flow" doc:id="ecd1cce0-d0a3-4db0-bb12-831302476eb7" name="post-esp-accountSub_Flow"/>
+				<ee:transform doc:name="newClubRelationship Id" doc:id="0800060e-ba1e-4479-b7ff-33c64cae24aa" >
+					<ee:message >
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="clubRelationshipId" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.accountId]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+				<salesforce:query doc:name="get field from ClubRelationship" doc:id="4dd39724-acb6-45cb-99ac-fa9b3afb79f2" config-ref="Salesforce_Config" target="newClubRelationship">
+					<salesforce:salesforce-query ><![CDATA[SELECT Customer_Person__c FROM Club_Relationship__c WHERE Id =':accountId']]></salesforce:salesforce-query>
+					<salesforce:parameters ><![CDATA[#[output application/java
+---
+{
+	accountId : vars.clubRelationshipId
+}]]]></salesforce:parameters>
+				</salesforce:query>
+				<ee:transform doc:name="set variable accountReq" doc:id="91027b54-92a1-4bf4-b4fc-966100133c52">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="accountReq2" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="accountReq"><![CDATA[%dw 2.0
+output application/java
+fun bool(x) = if (x as String =="y") true else false
+fun detectNull (x) =   (x mapObject (( key: $$ ) if(($ == null) or (isEmpty($)))  ))
+---
+[{
+    Id : vars.clubRelationshipId ,
+   // Club__c: p('clubs.' ++ vars.entryData.AddrCode[0 to 1]) ,
+	Customer_Person__c: vars.newClubRelationship[0].Customer_Person__c ,
+	ESP_Address_Code__c: vars.entryData.AddrCode default "",
+    Group_1__c: vars.entryData.M1Type as String default "",
+	Group_2__c: vars.entryData.M2Type as String default "",
+	Type__c: vars.entryData.RecType as String default "",
+	Membership_Number__c: vars.entryData.MembNo default "",
+	Date_Joined__c : vars.entryData.DateJoined as Date {format: "yyyy-MM-dd"} default null,
+	Web_Registered__c: bool(vars.entryData.WebReg),
+	ESP_Comms_Opt_in_Expiry_Date__c: vars.entryData.OptInDate as Date {	format: "yyyy-MM-dd"} default null,
+	//ESP_Comms_Opt_In_Alerts__c: bool(vars.entryData.AlertOptIn),
+	//ESP_Comms_Opt_In_Correspondance__c: bool(vars.entryData.CorrespondenceOptIn),
+	ESP_Comms_Opt_In_News__c: bool(vars.entryData.NewsOptIn),
+	ESP_Comms_Opt_In_Marketing__c: bool(vars.entryData.MarketingOptIn),
+    Subs_Balance__c: vars.entryData.SubsBalance default 0,
+	Sales_Balance__c: vars.entryData.SalesBalance default 0,
+	Levy_Balance__c: vars.entryData.LevyBalance default 0,
+	Last_Visit__c: vars.entryData.LastStatementDate  as Date {format: "yyyy-MM-dd"} default null,
+	Birthdate__c: vars.entryData.DateOfBirth as Date {	format: "yyyy-MM-dd"} default null,
+	Email__c: vars.entryData.Email default "",
+	First_Name__c: vars.entryData.FirstName default "",
+	Last_Name__c: vars.entryData.Surname default "",
+	Home_Phone__c: vars.entryData.Phone1 default "",
+	Mobile__c: vars.entryData.Mobile default null,
+	Other_Phone__c: vars.entryData.Phone3 default null,
+	Work_Phone__c: vars.entryData.Phone2 default null,
+	Private_Home_Phone__c: bool(vars.entryData.Phone1),
+	Private_Work_Phone__c: bool(vars.entryData.Phone2),
+	Private_Mobile__c: bool(vars.entryData.Mobile),
+	Private_Other_Phone__c: bool(vars.entryData.Phone3),
+	Gender__c: vars.entryData.Gender,	
+	Member_Type_2_Cat_Num__c: vars.entryData.M2Type as String default "",
+	Member_Type_2__c: vars.entryData.M2TDesc default "",
+	Member_Type_1_Cat_Num__c: vars.entryData.M1Type as String default "",
+	Member_Type_1__c: vars.entryData.M1TDesc default "",
+	MemberTypeCatNum__c: vars.entryData.MType as String default "",
+	Member_Type__c: vars.entryData.MTDesc default "",
+	Renewal_Date__c: vars.entryData.RenewalDate as Date {format: "yyyy-MM-dd"} default null,
+	Date_Resigned__c: vars.entryData.DateResigned as Date {format: "yyyy-MM-dd"} default null,
+	Resigned_Reason__c: vars.entryData.ResignedReason default "",
+	Locker_Number__c: vars.entryData.LockerNumber default "",
+	CoCode__c : vars.entryData.CoCode default "",
+	
+	Company_Name__c : vars.entryData.Company default "",
+	Current_Flexipoints__c: vars.entryData.newPointsBalance default ""
+
+	
+}]
+]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+				<ee:transform doc:name="filter account request" doc:id="0b0147ac-e3f3-4a5c-9020-f4158f6c9d15">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="accountReq2"><![CDATA[%dw 2.0
 output application/java
 var protectedFields = ["Club__c"]
 fun gatherNil(x) = ((x mapObject ((value, key) -> (if ( value == '' or value == null or value == 'null' or value == ' ' ) ((key)): (key)
@@ -262,25 +378,30 @@ vars.accountReq map (record) -> {
 }]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<salesforce:update type="Club_Relationship__c" doc:name="update clubRelathinship info" doc:id="9c0bef03-dc8b-406c-a9e6-46d73afd6c16" config-ref="Salesforce_Config" target="accountResp">
-			<salesforce:records><![CDATA[#[vars.accountReq2]]]></salesforce:records>
-		</salesforce:update>
-		<choice doc:name="Choice1" doc:id="1cb24009-a769-4dce-9681-6f9e3366c3ba">
-			<when expression="#[!vars.accountResp.successful]">
-				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if  (! vars.accountResp.successful and (payload.items[0].exception.message contains("Club__c")) )&#10;("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else vars.accountResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="8f1a710e-91a7-4ff1-88a1-9ba6b21c6b48" variableName="errorDesc" />
-				<raise-error doc:name="Raise error" doc:id="8efee8d9-e2c2-4eb4-977d-bf5f80b19556" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
-			</when>
-		</choice>
-		<ee:transform doc:name="set response" doc:id="1ea75f9b-b3be-4f52-bbe7-a0320ff69ed9">
+				<flow-ref doc:name="update-ClubRelationship" doc:id="1f999731-2482-4906-af96-4005a5a39f4f" name="update-ClubRelationship"/>
+				<ee:transform doc:name="set response" doc:id="1ea75f9b-b3be-4f52-bbe7-a0320ff69ed9">
 					<ee:message>
 						<ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
 {
 	message: "Account updated successfully.",
-	"accountId": vars.accountId
+	"accountId": vars.clubRelationshipId
 }]]></ee:set-payload>
 					</ee:message>
 				</ee:transform>
+			</otherwise>
+		</choice>
+	</sub-flow>
+	<sub-flow name="update-ClubRelationship" doc:id="798dca00-1022-43d3-b956-59b291fdabd6" >
+		<salesforce:update type="Club_Relationship__c" doc:name="update clubRelathinship info" doc:id="c587370d-6fe8-4075-b1d1-63b527e87d63" config-ref="Salesforce_Config" target="accountResp" >
+			<salesforce:records ><![CDATA[#[vars.accountReq2]]]></salesforce:records>
+		</salesforce:update>
+		<choice doc:name="Choice" doc:id="b724aee0-46a2-4ec0-9263-eff05465e272" >
+			<when expression="#[!vars.accountResp.successful]" >
+				<set-variable value='#[%dw 2.0&#10;output application/json&#10;---&#10;if  (! vars.accountResp.successful and (payload.items[0].exception.message contains("Club__c")) )&#10;("the club code : " ++ vars.entryData.AddrCode[0 to 1] ++ " is Unkown ")&#10;else vars.accountResp.items[0].exception.message   default "error while updating account"]' doc:name="errorDesc" doc:id="5ab51a8d-4074-4816-b60c-1208222196f1" variableName="errorDesc" />
+				<raise-error doc:name="Raise error" doc:id="e0fa31e8-c35e-4707-a1be-0d3ff19a2966" type="APP:ACCOUNT_UPDATE_ERROR" description="error while updating an account" />
+			</when>
+		</choice>
 	</sub-flow>
 </mule>

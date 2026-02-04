@@ -29,7 +29,7 @@ output application/java
 ]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<flow-ref doc:name="Flow Reference" doc:id="48820b40-7c82-45cf-9da1-d5d6ab3a08e2" name="get-orderLine-IdsSub_Flow"/>
+		<flow-ref doc:name="get-orderLine-IdsSub_Flow" doc:id="48820b40-7c82-45cf-9da1-d5d6ab3a08e2" name="get-orderLine-IdsSub_Flow"/>
 		<scatter-gather doc:name="Scatter-Gather" doc:id="556d65e1-6e59-4456-a0d4-1459e833c446" >
 			<route >
 				<salesforce:update doc:name="Update order" doc:id="b3af6b3b-75c3-4c78-909b-80aa9502647e" config-ref="Salesforce_Config" type="Order__c" target="orderResp">

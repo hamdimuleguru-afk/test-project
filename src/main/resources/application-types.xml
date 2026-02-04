@@ -1013,4 +1013,5 @@ type: string]]></types:shape>
       </types:output-event>
     </types:processor-declaration>
   </types:enrichment>
+  <types:enrichment select="#f97afb0d-3752-4fd0-be31-8b8a95c4086d"/>
 </types:mule>
